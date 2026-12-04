@@ -1,53 +1,111 @@
 /**
  * Viaje Dublín 2026 · backend de la app (Apps Script ligado a la hoja)
- * v2 · 4/12/2026 (añade lat, lon y origen de la ubicación al Diario)
+ * v3 · 5/12/2026
+ *   - v2: lat, lon y origen de la ubicación en el Diario
+ *   - v3: pestañas Lugares, Comer y Frases; coordenadas automáticas de los
+ *         lugares a partir de la dirección; traducción (?accion=traducir)
  *
- * GET  ?clave=XXXX            → JSON con programa, info, checklist y diario
- * POST (text/plain, JSON)     → guarda comentario y foto (opcional) en Drive + pestaña Diario
+ * GET  ?clave=XXXX                                   → JSON con todas las pestañas
+ * GET  ?clave=XXXX&accion=traducir&texto=…&de=es&a=en → {ok, traduccion}
+ * POST (text/plain, JSON)                            → guarda comentario y foto en Drive + Diario
  *
- * La clave NO está en este código: se guarda en Propiedades del script
- * ejecutando una vez configurarClave() (ver instrucciones).
+ * La clave NO está en este código: está guardada en Propiedades del script.
  */
 
 const CARPETA_FOTOS_ID = '1r3JWjoN5zIwuQYvF3QrHj-7mtrJ1Bn87';
 const ZONA = 'Europe/Madrid';
+// Zona válida para las coordenadas (Dublín y alrededores, incluido Howth y el aeropuerto)
+const CAJA = { latMin: 53.20, latMax: 53.50, lonMin: -6.55, lonMax: -5.95 };
 
-// ---------- Ejecutar a mano UNA vez desde el editor ----------
+// ---------- Ejecutar a mano desde el editor ----------
 
-/** Cambia 'PON-AQUI-TU-CLAVE' por la clave familiar, ejecuta y vuelve a borrarla del código. */
+/** Solo si hay que cambiar la clave: escríbela, ejecuta y vuelve a borrarla. */
 function configurarClave() {
-  const clave = 'PON-AQUI-TU-CLAVE';
-  if (clave === 'PON-AQUI-TU-CLAVE' || clave.length < 4) throw new Error('Escribe antes una clave de 4 o más caracteres');
+  const clave = 'xxxx';
+  if (clave === 'xxxx' || clave.length < 4) throw new Error('Escribe antes la clave nueva (4 o más caracteres)');
   PropertiesService.getScriptProperties().setProperty('CLAVE', clave);
   Logger.log('Clave guardada');
 }
 
-/** Concede los permisos de Drive y Sheets. */
-function autorizarDrive() {
+/** Concede los permisos (Drive, hoja, mapas y traductor). Ejecutar una vez tras pegar el código. */
+function autorizar() {
   const carpeta = DriveApp.getFolderById(CARPETA_FOTOS_ID);
   const f = carpeta.createFile('prueba.txt', 'ok');
   f.setTrashed(true);
   SpreadsheetApp.getActive().getSheetByName('Diario').getLastRow();
-  Logger.log('Permisos OK. Carpeta: ' + carpeta.getName());
+  Logger.log('Traductor: ' + LanguageApp.translate('Hola', 'es', 'en'));
+  const g = Maps.newGeocoder().setRegion('ie').geocode('Trinity College, Dublin');
+  Logger.log('Mapas: ' + (g.results && g.results.length ? 'OK' : 'sin resultado'));
+  Logger.log('Permisos OK');
+}
+
+/** Rellena ya las coordenadas de todos los lugares sin lat/lon y muestra el resultado. */
+function geocodificarLugares() {
+  const r = geocodificarPendientes_(SpreadsheetApp.getActive(), 100);
+  Logger.log(JSON.stringify(r, null, 1));
 }
 
 // ---------- Lectura ----------
 
 function doGet(e) {
   try {
-    comprobarClave_(e && e.parameter && e.parameter.clave);
+    const p = (e && e.parameter) || {};
+    comprobarClave_(p.clave);
+    if (p.accion === 'traducir') return json_(traducir_(p));
     const ss = SpreadsheetApp.getActive();
+    try { geocodificarPendientes_(ss, 10); } catch (_) {} // como mucho 10 por visita
     return json_({
       ok: true,
       actualizado: Utilities.formatDate(new Date(DriveApp.getFileById(ss.getId()).getLastUpdated()), ZONA, "yyyy-MM-dd HH:mm"),
       programa: leerTabla_(ss, 'Programa'),
       info: leerTabla_(ss, 'Info'),
       checklist: leerTabla_(ss, 'Checklist'),
-      diario: leerTabla_(ss, 'Diario')
+      diario: leerTabla_(ss, 'Diario'),
+      lugares: leerTabla_(ss, 'Lugares'),
+      comer: leerTabla_(ss, 'Comer'),
+      frases: leerTabla_(ss, 'Frases')
     });
   } catch (err) {
     return json_({ ok: false, error: String(err.message || err) });
   }
+}
+
+// ---------- Traducción ----------
+
+function traducir_(p) {
+  const texto = String(p.texto || '').slice(0, 1500).trim();
+  if (!texto) return { ok: true, traduccion: '' };
+  const idiomas = ['es', 'en', 'ga', 'fr', 'it', 'pt', 'de'];
+  const de = idiomas.indexOf(p.de) >= 0 ? p.de : '';
+  const a = idiomas.indexOf(p.a) >= 0 ? p.a : 'en';
+  return { ok: true, traduccion: LanguageApp.translate(texto, de, a) };
+}
+
+// ---------- Coordenadas de los lugares ----------
+
+/** Busca lat/lon de las filas de Lugares que tengan dirección y no tengan coordenadas. */
+function geocodificarPendientes_(ss, max) {
+  const hoja = ss.getSheetByName('Lugares');
+  if (!hoja || hoja.getLastRow() < 2) return { hechos: 0 };
+  const datos = hoja.getDataRange().getDisplayValues();
+  const cab = datos[0].map(h => String(h).trim());
+  const cDir = cab.indexOf('direccion'), cLat = cab.indexOf('lat'), cLon = cab.indexOf('lon');
+  if (cDir < 0 || cLat < 0 || cLon < 0) return { error: 'Faltan columnas direccion/lat/lon' };
+  const geo = Maps.newGeocoder().setRegion('ie').setLanguage('es');
+  const res = { hechos: 0, fuera_de_zona: [], sin_resultado: [] };
+  for (let i = 1; i < datos.length && res.hechos < max; i++) {
+    const dir = String(datos[i][cDir]).trim();
+    if (!dir || String(datos[i][cLat]).trim() || String(datos[i][cLon]).trim()) continue;
+    const r = geo.geocode(dir);
+    const loc = r && r.results && r.results[0] && r.results[0].geometry.location;
+    if (!loc) { res.sin_resultado.push(dir); hoja.getRange(i + 1, cLat + 1).setValue('?'); continue; }
+    if (loc.lat < CAJA.latMin || loc.lat > CAJA.latMax || loc.lng < CAJA.lonMin || loc.lng > CAJA.lonMax) {
+      res.fuera_de_zona.push(dir); hoja.getRange(i + 1, cLat + 1).setValue('?'); continue;
+    }
+    hoja.getRange(i + 1, cLat + 1, 1, 2).setValues([["'" + loc.lat.toFixed(6), "'" + loc.lng.toFixed(6)]]);
+    res.hechos++;
+  }
+  return res;
 }
 
 function leerTabla_(ss, nombre) {

@@ -1,9 +1,11 @@
 // Service worker · Viaje Dublín 2026
 // Cambiar CACHE en cada versión publicada.
-const CACHE = 'viaje-dublin-v3';
+const CACHE = 'viaje-dublin-v4';
 const FOTOS = 'viaje-dublin-fotos'; // no cambia entre versiones: conserva las miniaturas
 const COMPARTIDO = 'viaje-dublin-compartido'; // foto recibida desde «Compartir»
-const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const MAPA = 'viaje-dublin-mapa'; // teselas de OpenStreetMap ya vistas (no cambia entre versiones)
+const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
+  './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
@@ -12,7 +14,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FOTOS && k !== COMPARTIDO).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FOTOS && k !== COMPARTIDO && k !== MAPA).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -39,6 +41,24 @@ self.addEventListener('fetch', e => {
           const r = await fetch(req, { mode: 'no-cors' });
           await c.put(req, r.clone());
           recortar(c, 80); // las respuestas opacas ocupan mucha cuota: guardar solo las últimas
+          return r;
+        } catch (_) {
+          return Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // Teselas del mapa: caché primero; se guardan las que se ven con conexión (máx. 1500)
+  if (url.hostname === 'tile.openstreetmap.org') {
+    e.respondWith(
+      caches.open(MAPA).then(async c => {
+        const hit = await c.match(req);
+        if (hit) return hit;
+        try {
+          const r = await fetch(req);
+          if (r.ok) { await c.put(req, r.clone()); if (Math.random() < 0.05) recortar(c, 1500); }
           return r;
         } catch (_) {
           return Response.error();
