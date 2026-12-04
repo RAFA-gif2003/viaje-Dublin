@@ -130,7 +130,7 @@
       <div class="sub" id="sub">29 dic – 3 ene</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
-      <span class="chip" id="estadoRed">v4</span>
+      <span class="chip" id="estadoRed">v5</span>
       <span class="chip aviso" id="pendientes" hidden></span>
     </div>
   </div>
@@ -203,7 +203,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION = 'v4';
+const VERSION = 'v5';
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const INICIO = '2026-12-29', FIN = '2027-01-03';
 const HOTEL = [53.3486, -6.2396]; // centro aproximado del mapa si aún no hay coordenadas
@@ -230,7 +230,7 @@ function claseEstado(e){e=String(e).toLowerCase();
   if(e.startsWith('reserv'))return'e-reservado'; if(e.startsWith('pend'))return'e-pendiente';
   if(e.includes('confirm'))return'e-confirmar'; if(e.includes('decid'))return'e-decidir';
   if(e.startsWith('opcion'))return'e-opcional'; return'e-libre'}
-function buscarMapa(lugar){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lugar+(/dubl|dublín|alicante|howth|county/i.test(lugar)?'':', Dublin'))}
+function buscarMapa(lugar){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lugar+(/dubl|dublín|alicante|howth|county|glendalough|kilkenny|wicklow/i.test(lugar)?'':', Dublin'))}
 function coords(o){const a=parseFloat(o.lat),b=parseFloat(o.lon);return(isFinite(a)&&isFinite(b))?[a,b]:null}
 function comoLlegar(l){const c=coords(l);
   return c?`https://www.google.com/maps/dir/?api=1&destination=${c[0]},${c[1]}&travelmode=walking`:buscarMapa(l.direccion||l.nombre)}
@@ -248,6 +248,7 @@ const CAT={
   'Comida rápida':{e:'🍟',c:'#f9a825',g:'Comer'},
   'Pub':{e:'🍺',c:'#0f7a4c',g:'Pubs'},
   'Transporte':{e:'🚋',c:'#546e7a',g:'Transporte'},
+  'Excursión':{e:'🏞️',c:'#6d4c41',g:'Excursión'},
   'Recuerdo':{e:'📸',c:'#FF883E',g:'Recuerdos'}
 };
 const cat=n=>CAT[n]||{e:'📍',c:'#6b7a72',g:'Otros'};
@@ -380,7 +381,7 @@ function puntosMapa(){
   return ls.concat(rec);
 }
 function pintarMapa(){
-  const grupos=['Todos','Hotel','Visitas','Comer','Pubs','Transporte','Recuerdos'];
+  const grupos=['Todos','Hotel','Visitas','Comer','Pubs','Transporte','Excursión','Recuerdos'];
   $('contenido').innerHTML=`<div class="filtros" id="filtrosMapa">${grupos.map(g=>`<button data-f="${g}" class="${g===filtroMapa?'act':''}">${g}</button>`).join('')}</div>
     <div id="mapa"></div>
     <div class="botones"><button class="btn" id="btnYo">📍 Mi posición</button></div>
@@ -411,7 +412,8 @@ function ponerMarcas(encuadrar){
       ${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}${enlace}</div>`);
     m.addTo(capaMarcas);marcasPorId[p.id]=m;
   }
-  if(encuadrar&&pts.length)mapaL.fitBounds(L.latLngBounds(pts.map(p=>p._c)).pad(.15),{maxZoom:15});
+  const enc=filtroMapa==='Todos'?pts.filter(p=>p.categoria!=='Excursión'):pts;
+  if(encuadrar&&enc.length)mapaL.fitBounds(L.latLngBounds(enc.map(p=>p._c)).pad(.15),{maxZoom:15});
   // Lista bajo el mapa (ordenada por distancia si se conoce la posición)
   let ls=(datos.lugares||[]).filter(l=>filtroMapa==='Todos'||cat(l.categoria).g===filtroMapa);
   if(filtroMapa==='Recuerdos'){$('listaMapa').innerHTML='';return}
