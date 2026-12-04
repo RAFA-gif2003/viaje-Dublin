@@ -1,6 +1,6 @@
 /**
  * Viaje Dublín 2026 · backend de la app (Apps Script ligado a la hoja)
- * v1 · 4/12/2026
+ * v2 · 4/12/2026 (añade lat, lon y origen de la ubicación al Diario)
  *
  * GET  ?clave=XXXX            → JSON con programa, info, checklist y diario
  * POST (text/plain, JSON)     → guarda comentario y foto (opcional) en Drive + pestaña Diario
@@ -110,7 +110,10 @@ function doPost(e) {
       texto_(d.actividad),
       texto_(d.comentario),
       fotoUrl,
-      fotoId
+      fotoId,
+      coord_(d.lat, 90),
+      coord_(d.lon, 180),
+      ['foto', 'actual'].indexOf(d.ubicacion) >= 0 ? d.ubicacion : ''
     ]);
     return json_({ ok: true, registro_id: d.registro_id, foto_url: fotoUrl });
   } catch (err) {
@@ -136,6 +139,13 @@ function json_(obj) {
 function texto_(v) {
   const s = String(v == null ? '' : v).slice(0, 5000);
   return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+/** Coordenada válida con 6 decimales, guardada como TEXTO (con ') para que la
+ *  configuración regional española no la convierta en otro número. */
+function coord_(v, max) {
+  const n = Number(v);
+  return (v !== null && v !== '' && isFinite(n) && Math.abs(n) <= max) ? "'" + n.toFixed(6) : '';
 }
 
 function limpio_(v) {

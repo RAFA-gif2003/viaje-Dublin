@@ -1,6 +1,6 @@
 // Service worker · Viaje Dublín 2026
 // Cambiar CACHE en cada versión publicada.
-const CACHE = 'viaje-dublin-v1';
+const CACHE = 'viaje-dublin-v2';
 const FOTOS = 'viaje-dublin-fotos'; // no cambia entre versiones: conserva las miniaturas
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

@@ -65,7 +65,12 @@
   .hoja label{display:block;font-size:.8rem;color:var(--suave);margin:12px 0 4px}
   .hoja input[type=text],.hoja input[type=password],.hoja textarea{width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;font-size:1rem}
   .hoja textarea{min-height:90px;resize:vertical}
-  .prev{margin-top:10px;max-width:100%;border-radius:10px;display:none}
+  .opciones{display:flex;gap:6px;flex-wrap:wrap}
+  .opciones button{border:1px solid var(--borde);background:#fff;border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;color:var(--texto)}
+  .opciones button.act{background:var(--verde);border-color:var(--verde);color:#fff}
+  .opciones button:disabled{opacity:.4}
+  .ubi{font-size:.72rem;color:var(--verde-o);text-decoration:none;margin-left:4px}
+  .prev{margin-top:10px;max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;display:none}
   .acciones{display:flex;gap:10px;margin-top:16px}.acciones .btn{flex:1;justify-content:center;padding:12px}
   .err{color:#b3261e;font-size:.85rem;margin-top:8px;min-height:1em}
   .lupa{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:30}
@@ -82,7 +87,7 @@
       <div class="sub" id="sub">29 dic – 3 ene</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
-      <span class="chip" id="estadoRed">v1</span>
+      <span class="chip" id="estadoRed">v2</span>
       <span class="chip aviso" id="pendientes" hidden></span>
     </div>
   </div>
@@ -115,9 +120,21 @@
   <div class="hoja">
     <h2>📷 Añadir recuerdo</h2>
     <div class="meta" id="recPara"></div>
-    <label for="recFoto">Foto (opcional)</label>
-    <input type="file" id="recFoto" accept="image/*">
+    <label>Foto (opcional)</label>
+    <div class="botones" style="margin-top:0">
+      <button class="btn" id="btnCamara" type="button">📷 Hacer foto</button>
+      <button class="btn" id="btnGaleria" type="button">🖼️ De la galería</button>
+    </div>
+    <input type="file" id="recCamara" accept="image/*" capture="environment" hidden>
+    <input type="file" id="recGaleria" accept="image/*" hidden>
     <img class="prev" id="recPrev" alt="">
+    <label>Ubicación</label>
+    <div class="opciones" id="ubiOpciones">
+      <button type="button" data-u="foto">🖼️ La de la foto</button>
+      <button type="button" data-u="actual">📍 Donde estoy ahora</button>
+      <button type="button" data-u="">Sin ubicación</button>
+    </div>
+    <div class="meta" id="ubiEstado"></div>
     <label for="recTexto">Comentario</label>
     <textarea id="recTexto"></textarea>
     <div class="err" id="recErr"></div>
@@ -132,7 +149,7 @@
 
 <script>
 'use strict';
-const VERSION = 'v1';
+const VERSION = 'v2';
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const INICIO = '2026-12-29', FIN = '2027-01-03';
 const LS = { datos: 'vd_datos', autor: 'vd_autor', clave: 'vd_clave', pestana: 'vd_pestana' };
@@ -221,10 +238,15 @@ function recuerdosDe(idAct){
   const loc=cola.filter(r=>r.actividad_id===idAct);
   return {srv,loc};
 }
+function enlaceUbi(r){
+  const la=parseFloat(r.lat),lo=parseFloat(r.lon);
+  if(!isFinite(la)||!isFinite(lo))return'';
+  return `<a class="ubi" href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">📍 mapa</a>`;
+}
 function htmlRecuerdo(r,pendiente){
   const img=pendiente?(r.miniatura||''):(r.foto_url||'');
   return `<div class="rec">${img?`<img src="${esc(img)}" data-grande="${esc(pendiente?img:img.replace(/sz=w\d+/,'sz=w2000'))}" alt="" loading="lazy">`:''}
-    <div><div class="txt">${esc(r.comentario||'')}</div><div class="quien">${esc(r.autor||'')} · ${esc(pendiente?'ahora':(r.fecha_hora||''))}${pendiente?'<span class="pend">sin subir</span>':''}</div></div></div>`;
+    <div><div class="txt">${esc(r.comentario||'')}</div><div class="quien">${esc(r.autor||'')} · ${esc(pendiente?'ahora':(r.fecha_hora||''))}${enlaceUbi(r)}${pendiente?'<span class="pend">sin subir</span>':''}</div></div></div>`;
 }
 function pintarDia(f){
   const lista=(datos.programa||[]).filter(p=>p.fecha===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
@@ -258,7 +280,7 @@ function pintarDiario(){
   const todos=[...cola.map(r=>({...r,_p:true,foto_url:r.miniatura,fecha_hora:'ahora'})),...[...(datos.diario||[])].reverse()];
   if(!todos.length)return'<div class="vacio">Todavía no hay recuerdos.<br>Pulsa «📷 Añadir recuerdo».</div>';
   return '<div class="galeria">'+todos.map(r=>`<div class="tarjeta">${r.foto_url?`<img src="${esc(r.foto_url)}" data-grande="${esc(r._p?r.foto_url:r.foto_url.replace(/sz=w\d+/,'sz=w2000'))}" alt="" loading="lazy">`:''}
-    <div class="pie"><div>${esc(r.comentario||'')}</div><div class="quien meta">${esc(r.autor||'')} · ${esc(r.fecha_hora||'')}${r._p?'<span class="pend">sin subir</span>':''}</div>
+    <div class="pie"><div>${esc(r.comentario||'')}</div><div class="quien meta">${esc(r.autor||'')} · ${esc(r.fecha_hora||'')}${enlaceUbi(r)}${r._p?'<span class="pend">sin subir</span>':''}</div>
     ${r.actividad_id?`<div class="meta">${esc(nombre(r.actividad_id)||r.actividad||'')}</div>`:''}</div></div>`).join('')+'</div>';
 }
 function pintar(){
@@ -297,7 +319,8 @@ function abrirRecuerdo(idAct){
   recActividad=idAct||null;recFotoB64=null;
   const p=(datos?.programa||[]).find(x=>x.id===idAct);
   $('recPara').textContent=p?p.actividad:'Recuerdo general del viaje';
-  $('recTexto').value='';$('recFoto').value='';$('recPrev').style.display='none';$('recErr').textContent='';
+  $('recTexto').value='';$('recPrev').style.display='none';$('recErr').textContent='';
+  ubiFoto=null;ubiActual=null;ubiModo='';pintarUbi();
   $('veloRec').classList.add('ver');
 }
 function reducir(file,max=1600,calidad=.8){
@@ -314,16 +337,90 @@ function reducir(file,max=1600,calidad=.8){
     img.src=url;
   });
 }
-$('recFoto').onchange=async e=>{
-  const f=e.target.files[0];if(!f)return;
-  $('recErr').textContent='Preparando foto…';
-  try{recFotoB64=await reducir(f);$('recPrev').src=recFotoB64.grande;$('recPrev').style.display='block';$('recErr').textContent=''}
-  catch(err){recFotoB64=null;$('recErr').textContent=err.message}
+// --- GPS en los metadatos EXIF de un JPEG (antes de reducirla: el canvas los borra) ---
+async function leerGPS(file){
+  try{
+    const v=new DataView(await file.slice(0,512*1024).arrayBuffer());
+    if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;
+    let o=2;
+    while(o+4<=v.byteLength){
+      const m=v.getUint16(o);
+      if((m&0xFF00)!==0xFF00||m===0xFFDA)break;
+      const len=v.getUint16(o+2);
+      if(m===0xFFE1&&o+10<=v.byteLength&&v.getUint32(o+4)===0x45786966)return gpsTIFF(v,o+10);
+      o+=2+len;
+    }
+  }catch(_){}
+  return null;
+}
+function gpsTIFF(v,t){
+  const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);
+  const ifd0=t+u32(t+4);let gps=null;
+  for(let i=0,n=u16(ifd0);i<n;i++){const e=ifd0+2+i*12;if(u16(e)===0x8825)gps=t+u32(e+8)}
+  if(!gps)return null;
+  const g={};
+  for(let i=0,n=u16(gps);i<n;i++){
+    const e=gps+2+i*12,tag=u16(e),tipo=u16(e+2),cuenta=u32(e+4);
+    if(tipo===2)g[tag]=String.fromCharCode(v.getUint8(e+8));
+    else if(tipo===5&&cuenta===3){const p=t+u32(e+8);g[tag]=[0,1,2].map(k=>{const d=u32(p+k*8+4);return d?u32(p+k*8)/d:0})}
+  }
+  if(!g[2]||!g[4])return null;
+  const dms=a=>a[0]+a[1]/60+a[2]/3600;
+  const lat=dms(g[2])*(g[1]==='S'?-1:1),lon=dms(g[4])*(g[3]==='W'?-1:1);
+  if(!isFinite(lat)||!isFinite(lon)||(lat===0&&lon===0)||Math.abs(lat)>90||Math.abs(lon)>180)return null;
+  return {lat,lon};
+}
+
+// --- Ubicación elegida para el recuerdo ---
+let ubiFoto=null,ubiActual=null,ubiModo='';
+function pintarUbi(){
+  document.querySelectorAll('#ubiOpciones button').forEach(b=>{
+    b.classList.toggle('act',b.dataset.u===ubiModo);
+    if(b.dataset.u==='foto')b.disabled=!ubiFoto;
+  });
+  const fmt=u=>u.lat.toFixed(5)+', '+u.lon.toFixed(5);
+  let t='';
+  if(ubiModo==='foto'&&ubiFoto)t='Ubicación guardada en la foto: '+fmt(ubiFoto);
+  else if(ubiModo==='actual'&&ubiActual)t='Tu posición: '+fmt(ubiActual)+(ubiActual.precision?' (±'+Math.round(ubiActual.precision)+' m)':'');
+  else if(recFotoB64&&!ubiFoto)t='Esta foto no trae ubicación (el móvil a veces la quita al elegirla de la galería).';
+  $('ubiEstado').textContent=t;
+}
+function ubicacionActual(){
+  if(!navigator.geolocation){$('ubiEstado').textContent='Este móvil no permite pedir la ubicación';return}
+  $('ubiEstado').textContent='Buscando tu posición…';
+  navigator.geolocation.getCurrentPosition(
+    p=>{ubiActual={lat:p.coords.latitude,lon:p.coords.longitude,precision:p.coords.accuracy};if(ubiModo==='actual')pintarUbi()},
+    e=>{ubiActual=null;if(ubiModo==='actual'){ubiModo='';pintarUbi();
+      $('ubiEstado').textContent=e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del navegador':'No se pudo obtener la posición'}},
+    {enableHighAccuracy:true,timeout:30000,maximumAge:60000});
+}
+$('ubiOpciones').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  ubiModo=b.dataset.u;pintarUbi();
+  if(ubiModo==='actual'&&!ubiActual)ubicacionActual();
 };
+
+async function fotoElegida(e){
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('recErr').textContent='Preparando foto…';
+  try{
+    ubiFoto=await leerGPS(f);
+    recFotoB64=await reducir(f);
+    $('recPrev').src=recFotoB64.grande;$('recPrev').style.display='block';$('recErr').textContent='';
+    if(ubiFoto)ubiModo='foto';else if(ubiModo==='foto')ubiModo='';
+  }catch(err){recFotoB64=null;ubiFoto=null;$('recErr').textContent=err.message}
+  pintarUbi();
+}
+$('recCamara').onchange=fotoElegida;
+$('recGaleria').onchange=fotoElegida;
+$('btnCamara').onclick=()=>$('recCamara').click();
+$('btnGaleria').onclick=()=>$('recGaleria').click();
 $('recCancelar').onclick=()=>$('veloRec').classList.remove('ver');
 $('recGuardar').onclick=async()=>{
   const texto=$('recTexto').value.trim();
   if(!texto&&!recFotoB64){$('recErr').textContent='Añade una foto o un comentario';return}
+  if(ubiModo==='actual'&&!ubiActual){$('recErr').textContent='Esperando tu posición… (o elige «Sin ubicación»)';return}
+  const ubi=ubiModo==='foto'?ubiFoto:ubiModo==='actual'?ubiActual:null;
   const p=(datos?.programa||[]).find(x=>x.id===recActividad);
   const r={
     registro_id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
@@ -334,7 +431,10 @@ $('recGuardar').onclick=async()=>{
     actividad:p?.actividad||'',
     comentario:texto,
     foto:recFotoB64?{mime:'image/jpeg',base64:recFotoB64.grande.split(',')[1]}:null,
-    miniatura:recFotoB64?recFotoB64.mini:''
+    miniatura:recFotoB64?recFotoB64.mini:'',
+    lat:ubi?ubi.lat:'',
+    lon:ubi?ubi.lon:'',
+    ubicacion:ubi?ubiModo:''
   };
   try{await colaOp('readwrite',s=>s.put(r));cola.push(r)}
   catch(err){$('recErr').textContent='No se pudo guardar en el móvil: '+err.message;return}
