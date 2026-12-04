@@ -1,7 +1,8 @@
 // Service worker · Viaje Dublín 2026
 // Cambiar CACHE en cada versión publicada.
-const CACHE = 'viaje-dublin-v2';
+const CACHE = 'viaje-dublin-v3';
 const FOTOS = 'viaje-dublin-fotos'; // no cambia entre versiones: conserva las miniaturas
+const COMPARTIDO = 'viaje-dublin-compartido'; // foto recibida desde «Compartir»
 const BASE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -11,15 +12,22 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FOTOS).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FOTOS && k !== COMPARTIDO).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Foto recibida desde «Compartir» (Web Share Target): se guarda y se abre la app
+  if (req.method === 'POST' && url.origin === self.location.origin && url.pathname.endsWith('/compartir')) {
+    e.respondWith(recibirCompartido(req));
+    return;
+  }
+
+  if (req.method !== 'GET') return;
 
   // Miniaturas de Drive: caché primero (así se ven sin conexión las ya vistas)
   if (url.hostname === 'drive.google.com' && url.pathname.startsWith('/thumbnail')) {
@@ -52,6 +60,24 @@ self.addEventListener('fetch', e => {
   // Resto de archivos propios: red primero, caché si no hay conexión
   e.respondWith(redPrimero(req, 4000));
 });
+
+async function recibirCompartido(req) {
+  const destino = new URL('./?compartido=1', self.registration.scope).href;
+  try {
+    const fd = await req.formData();
+    const foto = fd.getAll('foto').find(f => f && typeof f !== 'string');
+    const texto = [fd.get('title'), fd.get('text')].filter(Boolean).join(' ').slice(0, 500);
+    if (foto) {
+      const c = await caches.open(COMPARTIDO);
+      await c.put('compartido-foto', new Response(foto, { headers: {
+        'Content-Type': foto.type || 'image/jpeg',
+        'X-Nombre': encodeURIComponent(foto.name || 'foto.jpg'),
+        'X-Texto': encodeURIComponent(texto)
+      }}));
+    }
+  } catch (_) {}
+  return Response.redirect(destino, 303);
+}
 
 async function recortar(c, max) {
   const ks = await c.keys();

@@ -65,6 +65,7 @@
   .hoja label{display:block;font-size:.8rem;color:var(--suave);margin:12px 0 4px}
   .hoja input[type=text],.hoja input[type=password],.hoja textarea{width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;font-size:1rem}
   .hoja textarea{min-height:90px;resize:vertical}
+  .hoja select{width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;font-size:.95rem;background:#fff}
   .opciones{display:flex;gap:6px;flex-wrap:wrap}
   .opciones button{border:1px solid var(--borde);background:#fff;border-radius:99px;padding:7px 11px;font:inherit;font-size:.82rem;color:var(--texto)}
   .opciones button.act{background:var(--verde);border-color:var(--verde);color:#fff}
@@ -87,7 +88,7 @@
       <div class="sub" id="sub">29 dic – 3 ene</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
-      <span class="chip" id="estadoRed">v2</span>
+      <span class="chip" id="estadoRed">v3</span>
       <span class="chip aviso" id="pendientes" hidden></span>
     </div>
   </div>
@@ -119,7 +120,8 @@
 <div class="velo" id="veloRec">
   <div class="hoja">
     <h2>📷 Añadir recuerdo</h2>
-    <div class="meta" id="recPara"></div>
+    <label for="recSel">Actividad</label>
+    <select id="recSel"></select>
     <label>Foto (opcional)</label>
     <div class="botones" style="margin-top:0">
       <button class="btn" id="btnCamara" type="button">📷 Hacer foto</button>
@@ -149,7 +151,7 @@
 
 <script>
 'use strict';
-const VERSION = 'v2';
+const VERSION = 'v3';
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const INICIO = '2026-12-29', FIN = '2027-01-03';
 const LS = { datos: 'vd_datos', autor: 'vd_autor', clave: 'vd_clave', pestana: 'vd_pestana' };
@@ -311,14 +313,31 @@ $('altaOk').onclick=async()=>{
   if(!n||!c){$('altaErr').textContent='Escribe tu nombre y la clave';return}
   localStorage.setItem(LS.autor,n);localStorage.setItem(LS.clave,c);
   $('veloAlta').classList.remove('ver');
-  await cargarDatos();subirCola();
+  await cargarDatos();subirCola();revisarCompartido();
 };
 
 // ---------- Recuerdos ----------
+function rellenarSelector(sel){
+  const prog=[...(datos?.programa||[])].sort((a,b)=>(a.fecha+(a.hora||'99')).localeCompare(b.fecha+(b.hora||'99')));
+  let h='<option value="">— Recuerdo general del viaje —</option>',f='';
+  for(const p of prog){
+    if(p.fecha!==f){if(f)h+='</optgroup>';f=p.fecha;const d=fechaD(f);h+=`<optgroup label="${DIAS_L[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}">`}
+    h+=`<option value="${esc(p.id)}">${esc((p.hora?p.hora+' · ':'')+p.actividad)}</option>`;
+  }
+  if(f)h+='</optgroup>';
+  $('recSel').innerHTML=h;$('recSel').value=sel||'';
+}
+/** Actividad más probable para una fecha y hora: la última que empezó antes. */
+function actividadSugerida(fecha,hora){
+  const l=(datos?.programa||[]).filter(p=>p.fecha===fecha).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+  if(!l.length)return'';
+  let r=l[0].id;for(const p of l)if(p.hora&&hora&&p.hora<=hora)r=p.id;
+  return r;
+}
 function abrirRecuerdo(idAct){
   recActividad=idAct||null;recFotoB64=null;
-  const p=(datos?.programa||[]).find(x=>x.id===idAct);
-  $('recPara').textContent=p?p.actividad:'Recuerdo general del viaje';
+  if(!idAct){const a=new Date();recActividad=actividadSugerida(hoyISO(),String(a.getHours()).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0'))||null}
+  rellenarSelector(recActividad);
   $('recTexto').value='';$('recPrev').style.display='none';$('recErr').textContent='';
   ubiFoto=null;ubiActual=null;ubiModo='';pintarUbi();
   $('veloRec').classList.add('ver');
@@ -337,8 +356,8 @@ function reducir(file,max=1600,calidad=.8){
     img.src=url;
   });
 }
-// --- GPS en los metadatos EXIF de un JPEG (antes de reducirla: el canvas los borra) ---
-async function leerGPS(file){
+// --- Metadatos EXIF de un JPEG: GPS y fecha (antes de reducirla: el canvas los borra) ---
+async function leerExif(file){
   try{
     const v=new DataView(await file.slice(0,512*1024).arrayBuffer());
     if(v.byteLength<4||v.getUint16(0)!==0xFFD8)return null;
@@ -347,16 +366,36 @@ async function leerGPS(file){
       const m=v.getUint16(o);
       if((m&0xFF00)!==0xFF00||m===0xFFDA)break;
       const len=v.getUint16(o+2);
-      if(m===0xFFE1&&o+10<=v.byteLength&&v.getUint32(o+4)===0x45786966)return gpsTIFF(v,o+10);
+      if(m===0xFFE1&&o+10<=v.byteLength&&v.getUint32(o+4)===0x45786966){
+        const t=o+10;return {gps:gpsTIFF(v,t),fecha:fechaTIFF(v,t)};
+      }
       o+=2+len;
+    }
+  }catch(_){}
+  return {gps:null,fecha:null};
+}
+function tiffBase(v,t){const le=v.getUint16(t)===0x4949;return{le,u16:p=>v.getUint16(p,le),u32:p=>v.getUint32(p,le)}}
+function punteroIFD0(v,t,tag){
+  const {u16,u32}=tiffBase(v,t);const ifd0=t+u32(t+4);
+  for(let i=0,n=u16(ifd0);i<n;i++){const e=ifd0+2+i*12;if(u16(e)===tag)return t+u32(e+8)}
+  return null;
+}
+/** DateTimeOriginal → {fecha:'AAAA-MM-DD', hora:'HH:MM'} */
+function fechaTIFF(v,t){
+  try{
+    const {u16,u32}=tiffBase(v,t);const ex=punteroIFD0(v,t,0x8769);if(!ex)return null;
+    for(let i=0,n=u16(ex);i<n;i++){
+      const e=ex+2+i*12;if(u16(e)!==0x9003)continue;
+      const p=t+u32(e+8);let s='';for(let k=0;k<19;k++)s+=String.fromCharCode(v.getUint8(p+k));
+      const m=s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/);
+      return m?{fecha:`${m[1]}-${m[2]}-${m[3]}`,hora:`${m[4]}:${m[5]}`}:null;
     }
   }catch(_){}
   return null;
 }
 function gpsTIFF(v,t){
-  const le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(p,le),u32=p=>v.getUint32(p,le);
-  const ifd0=t+u32(t+4);let gps=null;
-  for(let i=0,n=u16(ifd0);i<n;i++){const e=ifd0+2+i*12;if(u16(e)===0x8825)gps=t+u32(e+8)}
+  const {u16,u32}=tiffBase(v,t);
+  const gps=punteroIFD0(v,t,0x8825);
   if(!gps)return null;
   const g={};
   for(let i=0,n=u16(gps);i<n;i++){
@@ -400,16 +439,35 @@ $('ubiOpciones').onclick=e=>{
   if(ubiModo==='actual'&&!ubiActual)ubicacionActual();
 };
 
-async function fotoElegida(e){
-  const f=e.target.files[0];e.target.value='';if(!f)return;
+async function procesarFoto(f){
   $('recErr').textContent='Preparando foto…';
   try{
-    ubiFoto=await leerGPS(f);
+    const ex=await leerExif(f);
+    ubiFoto=ex.gps;
     recFotoB64=await reducir(f);
     $('recPrev').src=recFotoB64.grande;$('recPrev').style.display='block';$('recErr').textContent='';
     if(ubiFoto)ubiModo='foto';else if(ubiModo==='foto')ubiModo='';
+    // Si la foto es de un día del viaje, proponer la actividad de esa hora
+    if(ex.fecha){const s=actividadSugerida(ex.fecha.fecha,ex.fecha.hora);if(s)$('recSel').value=s}
   }catch(err){recFotoB64=null;ubiFoto=null;$('recErr').textContent=err.message}
   pintarUbi();
+}
+async function fotoElegida(e){
+  const f=e.target.files[0];e.target.value='';if(f)await procesarFoto(f);
+}
+
+// --- Foto compartida desde la Galería (Web Share Target) ---
+async function revisarCompartido(){
+  if(!('caches' in window))return;
+  let r;
+  try{const c=await caches.open('viaje-dublin-compartido');r=await c.match('compartido-foto');if(r)await c.delete('compartido-foto')}catch(_){return}
+  history.replaceState(null,'',location.pathname);
+  if(!r)return;
+  const blob=await r.blob();
+  const f=new File([blob],decodeURIComponent(r.headers.get('X-Nombre')||'foto.jpg'),{type:blob.type||'image/jpeg'});
+  abrirRecuerdo(null);
+  $('recTexto').value=decodeURIComponent(r.headers.get('X-Texto')||'');
+  await procesarFoto(f);
 }
 $('recCamara').onchange=fotoElegida;
 $('recGaleria').onchange=fotoElegida;
@@ -420,6 +478,7 @@ $('recGuardar').onclick=async()=>{
   const texto=$('recTexto').value.trim();
   if(!texto&&!recFotoB64){$('recErr').textContent='Añade una foto o un comentario';return}
   if(ubiModo==='actual'&&!ubiActual){$('recErr').textContent='Esperando tu posición… (o elige «Sin ubicación»)';return}
+  recActividad=$('recSel').value||null;
   const ubi=ubiModo==='foto'?ubiFoto:ubiModo==='actual'?ubiActual:null;
   const p=(datos?.programa||[]).find(x=>x.id===recActividad);
   const r={
@@ -462,6 +521,8 @@ setInterval(subirCola,60000);
   if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
   await cargarCola();
   pintar();
+  const yaDado=!!localStorage.getItem(LS.clave);
+  if(yaDado)revisarCompartido();      // foto llegada desde «Compartir» de la Galería
   await cargarDatos();
   subirCola();
 })();
