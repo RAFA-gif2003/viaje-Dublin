@@ -1,5 +1,370 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Viaje Dublín 2026</title></head>
-<body style="font-family:system-ui;text-align:center;padding:3rem;background:#169B62;color:#fff">
-<h1>☘️ Viaje Dublín 2026</h1><p>App en construcción · v0</p></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#169B62">
+<title>Viaje Dublín 2026</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{--verde:#169B62;--verde-o:#0f7a4c;--naranja:#FF883E;--fondo:#f4f7f5;--tarjeta:#fff;--texto:#1d2a23;--suave:#6b7a72;--borde:#e2e8e4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);-webkit-tap-highlight-color:transparent}
+  header{position:sticky;top:0;z-index:5;background:var(--verde);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
+  .cab{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  h1{font-size:1.2rem;margin:0}
+  .sub{font-size:.75rem;opacity:.9;margin:2px 0 8px}
+  .chip{font-size:.72rem;background:rgba(255,255,255,.2);padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .chip.aviso{background:var(--naranja)}
+  nav{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;border:0;border-radius:12px;padding:7px 11px;background:rgba(255,255,255,.15);color:#fff;font:inherit;font-size:.82rem;line-height:1.15;text-align:center}
+  nav button b{display:block;font-size:1rem}
+  nav button.act{background:#fff;color:var(--verde-o);font-weight:600}
+  main{padding:12px 12px 90px;max-width:720px;margin:0 auto}
+  .dia-tit{font-size:1.05rem;margin:4px 2px 10px;color:var(--verde-o)}
+  .tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:14px;padding:12px;margin-bottom:10px}
+  .fila{display:flex;gap:10px}
+  .hora{min-width:46px;font-weight:700;color:var(--verde-o);font-variant-numeric:tabular-nums}
+  .act-tit{font-weight:600}
+  .meta{font-size:.8rem;color:var(--suave);margin-top:4px}
+  .notas{font-size:.85rem;margin-top:6px;color:#33443b}
+  .estado{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:99px;margin-right:6px}
+  .e-reservado{background:#d9f2e5;color:#0f6b41}.e-pendiente{background:#ffe6d4;color:#a34a0f}
+  .e-confirmar{background:#fff2c2;color:#806000}.e-decidir{background:#ebe1fb;color:#5b2e9c}
+  .e-opcional{background:#e3edf7;color:#2e5b86}.e-libre{background:#eef1ef;color:#55635b}
+  .botones{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btn{border:1px solid var(--borde);background:#fff;border-radius:10px;padding:8px 11px;font:inherit;font-size:.85rem;color:var(--texto);text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+  .btn.prim{background:var(--verde);border-color:var(--verde);color:#fff}
+  .recuerdos{margin-top:10px;border-top:1px dashed var(--borde);padding-top:8px}
+  .rec{display:flex;gap:8px;margin-top:8px;align-items:flex-start}
+  .rec img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#ddd;flex:0 0 auto;cursor:zoom-in}
+  .rec .txt{font-size:.85rem}
+  .rec .quien{font-size:.72rem;color:var(--suave)}
+  .pend{font-size:.68rem;background:#ffe6d4;color:#a34a0f;border-radius:99px;padding:1px 6px;margin-left:4px}
+  .info-sec h3{margin:14px 2px 6px;font-size:.95rem;color:var(--verde-o)}
+  .info-fila{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--borde);font-size:.9rem}
+  .info-fila:last-child{border-bottom:0}
+  .info-fila .k{min-width:92px;color:var(--suave)}
+  .check{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--borde);font-size:.92rem}
+  .check:last-child{border-bottom:0}.check .r{margin-left:auto;font-size:.72rem;color:var(--suave)}
+  .hecho{color:var(--suave);text-decoration:line-through}
+  .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .galeria .tarjeta{padding:0;overflow:hidden;margin:0}
+  .galeria img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#ddd;cursor:zoom-in}
+  .galeria .pie{padding:8px;font-size:.8rem}
+  .vacio{text-align:center;color:var(--suave);padding:30px 10px}
+  .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--naranja);color:#fff;border:0;border-radius:99px;padding:14px 18px;font:inherit;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .velo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .velo.ver{display:flex}
+  .hoja{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .hoja h2{margin:0 0 4px;font-size:1.1rem}
+  .hoja label{display:block;font-size:.8rem;color:var(--suave);margin:12px 0 4px}
+  .hoja input[type=text],.hoja input[type=password],.hoja textarea{width:100%;border:1px solid var(--borde);border-radius:10px;padding:10px;font:inherit;font-size:1rem}
+  .hoja textarea{min-height:90px;resize:vertical}
+  .prev{margin-top:10px;max-width:100%;border-radius:10px;display:none}
+  .acciones{display:flex;gap:10px;margin-top:16px}.acciones .btn{flex:1;justify-content:center;padding:12px}
+  .err{color:#b3261e;font-size:.85rem;margin-top:8px;min-height:1em}
+  .lupa{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:30}
+  .lupa.ver{display:flex}.lupa img{max-width:100%;max-height:100%}
+  footer{text-align:center;font-size:.72rem;color:var(--suave);padding:10px}
+  footer a{color:var(--suave)}
+</style>
+</head>
+<body>
+<header>
+  <div class="cab">
+    <div>
+      <h1>☘️ Dublín 2026</h1>
+      <div class="sub" id="sub">29 dic – 3 ene</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+      <span class="chip" id="estadoRed">v1</span>
+      <span class="chip aviso" id="pendientes" hidden></span>
+    </div>
+  </div>
+  <nav id="pestanas"></nav>
+</header>
+
+<main id="contenido"><div class="vacio">Cargando…</div></main>
+<footer>
+  <span id="pie"></span> · <a href="#" id="cambiarUsuario">Cambiar usuario</a> · <a href="#" id="recargar">Actualizar</a>
+</footer>
+
+<button class="fab" id="fab">📷 Añadir recuerdo</button>
+
+<!-- Alta: nombre + clave -->
+<div class="velo" id="veloAlta">
+  <div class="hoja">
+    <h2>☘️ Bienvenido</h2>
+    <div class="meta">Solo se pide la primera vez.</div>
+    <label for="altaNombre">¿Quién eres?</label>
+    <input type="text" id="altaNombre" autocomplete="given-name">
+    <label for="altaClave">Clave del viaje</label>
+    <input type="password" id="altaClave" autocomplete="off">
+    <div class="err" id="altaErr"></div>
+    <div class="acciones"><button class="btn prim" id="altaOk">Entrar</button></div>
+  </div>
+</div>
+
+<!-- Nuevo recuerdo -->
+<div class="velo" id="veloRec">
+  <div class="hoja">
+    <h2>📷 Añadir recuerdo</h2>
+    <div class="meta" id="recPara"></div>
+    <label for="recFoto">Foto (opcional)</label>
+    <input type="file" id="recFoto" accept="image/*">
+    <img class="prev" id="recPrev" alt="">
+    <label for="recTexto">Comentario</label>
+    <textarea id="recTexto"></textarea>
+    <div class="err" id="recErr"></div>
+    <div class="acciones">
+      <button class="btn" id="recCancelar">Cancelar</button>
+      <button class="btn prim" id="recGuardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="lupa" id="lupa"><img id="lupaImg" alt=""></div>
+
+<script>
+'use strict';
+const VERSION = 'v1';
+const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
+const INICIO = '2026-12-29', FIN = '2027-01-03';
+const LS = { datos: 'vd_datos', autor: 'vd_autor', clave: 'vd_clave', pestana: 'vd_pestana' };
+
+let datos = leerJSON(LS.datos) || null;
+let pestana = null;
+let cola = []; // recuerdos pendientes de subir (copia en memoria de IndexedDB)
+let recActividad = null, recFotoB64 = null;
+
+// ---------- Utilidades ----------
+const $ = id => document.getElementById(id);
+function esc(s){return String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function leerJSON(k){try{return JSON.parse(localStorage.getItem(k))}catch(_){return null}}
+function hoyISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'], DIAS_L=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function fechaD(iso){const [y,m,d]=String(iso).split('-').map(Number);return new Date(y,(m||1)-1,d||1,12)}
+function claseEstado(e){e=String(e).toLowerCase();
+  if(e.startsWith('reserv'))return'e-reservado'; if(e.startsWith('pend'))return'e-pendiente';
+  if(e.includes('confirm'))return'e-confirmar'; if(e.includes('decid'))return'e-decidir';
+  if(e.startsWith('opcion'))return'e-opcional'; return'e-libre'}
+function mapa(lugar){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lugar+(/dubl|dublín|alicante/i.test(lugar)?'':', Dublin'))}
+
+// ---------- Cola en IndexedDB ----------
+function bd(){return new Promise((ok,ko)=>{const r=indexedDB.open('viaje-dublin',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('cola',{keyPath:'registro_id'});
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function colaOp(modo,fn){const db=await bd();return new Promise((ok,ko)=>{const t=db.transaction('cola',modo);const st=t.objectStore('cola');const r=fn(st);
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>ko(t.error)})}
+async function cargarCola(){try{cola=(await colaOp('readonly',s=>s.getAll()))||[]}catch(_){cola=[]}pintarPendientes()}
+function pintarPendientes(){const p=$('pendientes');p.hidden=!cola.length;p.textContent='⏳ '+cola.length+' sin subir'}
+
+let subiendo=false;
+async function subirCola(){
+  if(subiendo||!cola.length||!navigator.onLine)return;
+  subiendo=true;
+  try{
+    for(const r of [...cola].sort((a,b)=>a.creado-b.creado)){
+      const cuerpo={...r,clave:localStorage.getItem(LS.clave)};delete cuerpo.miniatura;delete cuerpo.creado;
+      let res;
+      try{res=await (await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(cuerpo)})).json()}
+      catch(_){break} // sin red: se reintenta más tarde
+      if(res.ok){await colaOp('readwrite',s=>s.delete(r.registro_id));cola=cola.filter(x=>x.registro_id!==r.registro_id);pintarPendientes()}
+      else{console.warn('Servidor:',res.error);if(/clave/i.test(res.error))pedirAlta(res.error);break}
+    }
+  }finally{subiendo=false}
+  if(!cola.length)cargarDatos(true);
+}
+
+// ---------- Datos ----------
+async function cargarDatos(silencioso){
+  const clave=localStorage.getItem(LS.clave);
+  if(!clave){pedirAlta();return}
+  if(!silencioso)$('estadoRed').textContent='Actualizando…';
+  try{
+    const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),20000);
+    const res=await (await fetch(API+'?clave='+encodeURIComponent(clave)+'&t='+Date.now(),{signal:ctrl.signal})).json();
+    clearTimeout(t);
+    if(!res.ok){if(/clave/i.test(res.error)){pedirAlta(res.error);return}throw new Error(res.error)}
+    datos=res;localStorage.setItem(LS.datos,JSON.stringify(res));
+    $('estadoRed').textContent=VERSION+' · en línea';
+  }catch(e){
+    $('estadoRed').textContent=VERSION+(navigator.onLine?' · sin servidor':' · sin conexión');
+  }
+  pintar();
+}
+
+// ---------- Pintado ----------
+function diasDelViaje(){
+  const s=new Set((datos?.programa||[]).map(p=>p.fecha).filter(Boolean));
+  return [...s].sort();
+}
+function pintarPestanas(){
+  const dias=diasDelViaje();
+  const items=dias.map(f=>{const d=fechaD(f);return{id:f,html:DIAS[d.getDay()]+'<b>'+d.getDate()+'</b>'}})
+    .concat([{id:'info',html:'Info<b>ℹ️</b>'},{id:'check',html:'Lista<b>✅</b>'},{id:'diario',html:'Diario<b>📸</b>'}]);
+  if(!pestana||!items.some(i=>i.id===pestana)){
+    const hoy=hoyISO(), guardada=localStorage.getItem(LS.pestana);
+    pestana=dias.includes(hoy)?hoy:(items.some(i=>i.id===guardada)?guardada:(dias[0]||'info'));
+  }
+  $('pestanas').innerHTML=items.map(i=>`<button data-p="${esc(i.id)}" class="${i.id===pestana?'act':''}">${i.html}</button>`).join('');
+  $('pestanas').querySelector('.act')?.scrollIntoView({inline:'center',block:'nearest'});
+}
+function recuerdosDe(idAct){
+  const srv=(datos?.diario||[]).filter(r=>r.actividad_id===idAct);
+  const loc=cola.filter(r=>r.actividad_id===idAct);
+  return {srv,loc};
+}
+function htmlRecuerdo(r,pendiente){
+  const img=pendiente?(r.miniatura||''):(r.foto_url||'');
+  return `<div class="rec">${img?`<img src="${esc(img)}" data-grande="${esc(pendiente?img:img.replace(/sz=w\d+/,'sz=w2000'))}" alt="" loading="lazy">`:''}
+    <div><div class="txt">${esc(r.comentario||'')}</div><div class="quien">${esc(r.autor||'')} · ${esc(pendiente?'ahora':(r.fecha_hora||''))}${pendiente?'<span class="pend">sin subir</span>':''}</div></div></div>`;
+}
+function pintarDia(f){
+  const lista=(datos.programa||[]).filter(p=>p.fecha===f).sort((a,b)=>(a.hora||'99').localeCompare(b.hora||'99'));
+  const d=fechaD(f);
+  let h=`<div class="dia-tit">${DIAS_L[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}</div>`;
+  if(!lista.length)h+='<div class="vacio">Sin actividades.</div>';
+  for(const p of lista){
+    const {srv,loc}=recuerdosDe(p.id);
+    h+=`<div class="tarjeta"><div class="fila"><div class="hora">${esc(p.hora||'—')}</div><div style="flex:1">
+      <div class="act-tit">${esc(p.actividad)}</div>
+      <div class="meta">${p.estado?`<span class="estado ${claseEstado(p.estado)}">${esc(p.estado)}</span>`:''}${esc(p.precio||'')}</div>
+      ${p.notas?`<div class="notas">${esc(p.notas)}</div>`:''}
+      <div class="botones">${p.lugar?`<a class="btn" href="${esc(mapa(p.lugar))}" target="_blank" rel="noopener">📍 Cómo llegar</a>`:''}
+        <button class="btn" data-rec="${esc(p.id)}">📷 Recuerdo</button></div>
+      ${(srv.length||loc.length)?`<div class="recuerdos">${loc.map(r=>htmlRecuerdo(r,true)).join('')}${srv.map(r=>htmlRecuerdo(r,false)).join('')}</div>`:''}
+    </div></div></div>`;
+  }
+  return h;
+}
+function pintarInfo(){
+  const secs={};for(const i of datos.info||[])(secs[i.seccion||'Otros']??=[]).push(i);
+  return Object.entries(secs).map(([s,l])=>`<div class="info-sec"><h3>${esc(s)}</h3><div class="tarjeta">${l.map(i=>`<div class="info-fila"><div class="k">${esc(i.dato)}</div><div>${esc(i.valor)}</div></div>`).join('')}</div></div>`).join('')||'<div class="vacio">Sin datos.</div>';
+}
+function pintarCheck(){
+  const l=datos.checklist||[];const hechas=l.filter(c=>/^s/i.test(c.hecho)).length;
+  return `<div class="dia-tit">Antes de salir · ${hechas}/${l.length}</div><div class="tarjeta">`+
+    l.map(c=>{const ok=/^s/i.test(c.hecho);return`<div class="check"><span>${ok?'✅':'⬜'}</span><span class="${ok?'hecho':''}">${esc(c.tarea)}</span><span class="r">${esc(c.responsable||'')}</span></div>`}).join('')+'</div>';
+}
+function pintarDiario(){
+  const nombre=id=>(datos.programa||[]).find(p=>p.id===id)?.actividad||'';
+  const todos=[...cola.map(r=>({...r,_p:true,foto_url:r.miniatura,fecha_hora:'ahora'})),...[...(datos.diario||[])].reverse()];
+  if(!todos.length)return'<div class="vacio">Todavía no hay recuerdos.<br>Pulsa «📷 Añadir recuerdo».</div>';
+  return '<div class="galeria">'+todos.map(r=>`<div class="tarjeta">${r.foto_url?`<img src="${esc(r.foto_url)}" data-grande="${esc(r._p?r.foto_url:r.foto_url.replace(/sz=w\d+/,'sz=w2000'))}" alt="" loading="lazy">`:''}
+    <div class="pie"><div>${esc(r.comentario||'')}</div><div class="quien meta">${esc(r.autor||'')} · ${esc(r.fecha_hora||'')}${r._p?'<span class="pend">sin subir</span>':''}</div>
+    ${r.actividad_id?`<div class="meta">${esc(nombre(r.actividad_id)||r.actividad||'')}</div>`:''}</div></div>`).join('')+'</div>';
+}
+function pintar(){
+  pintarCabecera();
+  if(!datos){$('contenido').innerHTML='<div class="vacio">Sin datos todavía. Abre la app con conexión.</div>';return}
+  pintarPestanas();
+  let h;
+  if(pestana==='info')h=pintarInfo();else if(pestana==='check')h=pintarCheck();else if(pestana==='diario')h=pintarDiario();else h=pintarDia(pestana);
+  $('contenido').innerHTML=h;
+  $('pie').textContent=VERSION+(datos.actualizado?' · programa del '+datos.actualizado:'');
+}
+function pintarCabecera(){
+  const hoy=hoyISO();let t;
+  if(hoy<INICIO){const n=Math.round((fechaD(INICIO)-fechaD(hoy))/864e5);t=n===1?'¡Mañana nos vamos!':'Faltan '+n+' días'}
+  else if(hoy<=FIN)t='¡Estamos en Dublín! ☘️';else t='29 dic – 3 ene · viaje terminado';
+  $('sub').textContent=t+(localStorage.getItem(LS.autor)?' · '+localStorage.getItem(LS.autor):'');
+}
+
+// ---------- Alta ----------
+function pedirAlta(error){
+  $('altaNombre').value=localStorage.getItem(LS.autor)||'';
+  $('altaClave').value='';
+  $('altaErr').textContent=error?(/incorrecta/i.test(error)?'Clave incorrecta':error):'';
+  $('veloAlta').classList.add('ver');
+}
+$('altaOk').onclick=async()=>{
+  const n=$('altaNombre').value.trim(),c=$('altaClave').value.trim();
+  if(!n||!c){$('altaErr').textContent='Escribe tu nombre y la clave';return}
+  localStorage.setItem(LS.autor,n);localStorage.setItem(LS.clave,c);
+  $('veloAlta').classList.remove('ver');
+  await cargarDatos();subirCola();
+};
+
+// ---------- Recuerdos ----------
+function abrirRecuerdo(idAct){
+  recActividad=idAct||null;recFotoB64=null;
+  const p=(datos?.programa||[]).find(x=>x.id===idAct);
+  $('recPara').textContent=p?p.actividad:'Recuerdo general del viaje';
+  $('recTexto').value='';$('recFoto').value='';$('recPrev').style.display='none';$('recErr').textContent='';
+  $('veloRec').classList.add('ver');
+}
+function reducir(file,max=1600,calidad=.8){
+  return new Promise((ok,ko)=>{
+    const url=URL.createObjectURL(file);const img=new Image();
+    img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      const grande=c.toDataURL('image/jpeg',calidad);
+      const k2=Math.min(1,200/Math.max(c.width,c.height));const m=document.createElement('canvas');
+      m.width=Math.round(c.width*k2);m.height=Math.round(c.height*k2);m.getContext('2d').drawImage(c,0,0,m.width,m.height);
+      ok({grande,mini:m.toDataURL('image/jpeg',.7)})};
+    img.onerror=()=>{URL.revokeObjectURL(url);ko(new Error('No se pudo leer la foto'))};
+    img.src=url;
+  });
+}
+$('recFoto').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('recErr').textContent='Preparando foto…';
+  try{recFotoB64=await reducir(f);$('recPrev').src=recFotoB64.grande;$('recPrev').style.display='block';$('recErr').textContent=''}
+  catch(err){recFotoB64=null;$('recErr').textContent=err.message}
+};
+$('recCancelar').onclick=()=>$('veloRec').classList.remove('ver');
+$('recGuardar').onclick=async()=>{
+  const texto=$('recTexto').value.trim();
+  if(!texto&&!recFotoB64){$('recErr').textContent='Añade una foto o un comentario';return}
+  const p=(datos?.programa||[]).find(x=>x.id===recActividad);
+  const r={
+    registro_id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+    creado:Date.now(),
+    autor:localStorage.getItem(LS.autor)||'',
+    fecha_viaje:p?.fecha||hoyISO(),
+    actividad_id:recActividad||'',
+    actividad:p?.actividad||'',
+    comentario:texto,
+    foto:recFotoB64?{mime:'image/jpeg',base64:recFotoB64.grande.split(',')[1]}:null,
+    miniatura:recFotoB64?recFotoB64.mini:''
+  };
+  try{await colaOp('readwrite',s=>s.put(r));cola.push(r)}
+  catch(err){$('recErr').textContent='No se pudo guardar en el móvil: '+err.message;return}
+  $('veloRec').classList.remove('ver');pintarPendientes();pintar();subirCola();
+};
+
+// ---------- Eventos ----------
+$('pestanas').onclick=e=>{const b=e.target.closest('button');if(!b)return;pestana=b.dataset.p;localStorage.setItem(LS.pestana,pestana);pintar();window.scrollTo(0,0)};
+$('contenido').onclick=e=>{
+  const b=e.target.closest('[data-rec]');if(b){abrirRecuerdo(b.dataset.rec);return}
+  const im=e.target.closest('img[data-grande]');if(im){$('lupaImg').src=im.dataset.grande;$('lupa').classList.add('ver')}
+};
+$('lupa').onclick=()=>$('lupa').classList.remove('ver');
+$('fab').onclick=()=>abrirRecuerdo(null);
+$('cambiarUsuario').onclick=e=>{e.preventDefault();pedirAlta()};
+$('recargar').onclick=e=>{e.preventDefault();cargarDatos();subirCola()};
+window.addEventListener('online',()=>{cargarDatos(true);subirCola()});
+window.addEventListener('offline',()=>{$('estadoRed').textContent=VERSION+' · sin conexión'});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){cargarDatos(true);subirCola()}});
+setInterval(subirCola,60000);
+
+// ---------- Arranque ----------
+(async()=>{
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+  await cargarCola();
+  pintar();
+  await cargarDatos();
+  subirCola();
+})();
+</script>
+</body>
+</html>
