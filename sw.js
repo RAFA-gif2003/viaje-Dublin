@@ -1,6 +1,6 @@
 // Service worker · Viaje Dublín 2026
 // Cambiar CACHE en cada versión publicada.
-const CACHE = 'viaje-dublin-v7';
+const CACHE = 'viaje-dublin-v6';
 const FOTOS = 'viaje-dublin-fotos'; // no cambia entre versiones: conserva las miniaturas
 const COMPARTIDO = 'viaje-dublin-compartido'; // foto recibida desde «Compartir»
 const MAPA = 'viaje-dublin-mapa'; // teselas de OpenStreetMap ya vistas (no cambia entre versiones)
@@ -14,7 +14,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FOTOS && k !== COMPARTIDO && k !== MAPA && !k.startsWith('guia-dublin-')).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FOTOS && k !== COMPARTIDO && k !== MAPA).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
