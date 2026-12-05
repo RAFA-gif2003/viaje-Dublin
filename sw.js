@@ -1,6 +1,6 @@
 // Service worker · Viaje Dublín 2026
 // Cambiar CACHE en cada versión publicada.
-const CACHE = 'viaje-dublin-v5';
+const CACHE = 'viaje-dublin-v6';
 const FOTOS = 'viaje-dublin-fotos'; // no cambia entre versiones: conserva las miniaturas
 const COMPARTIDO = 'viaje-dublin-compartido'; // foto recibida desde «Compartir»
 const MAPA = 'viaje-dublin-mapa'; // teselas de OpenStreetMap ya vistas (no cambia entre versiones)
@@ -50,15 +50,15 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Teselas del mapa: caché primero; se guardan las que se ven con conexión (máx. 1500)
-  if (url.hostname === 'tile.openstreetmap.org') {
+  // Teselas del mapa: caché primero; se guardan las que se ven con conexión (máx. 2500)
+  if (url.hostname === 'tile.openstreetmap.org' || url.hostname === 'server.arcgisonline.com') {
     e.respondWith(
       caches.open(MAPA).then(async c => {
         const hit = await c.match(req);
         if (hit) return hit;
         try {
           const r = await fetch(req);
-          if (r.ok) { await c.put(req, r.clone()); if (Math.random() < 0.05) recortar(c, 1500); }
+          if (r.ok) { await c.put(req, r.clone()); if (Math.random() < 0.05) recortar(c, 2500); }
           return r;
         } catch (_) {
           return Response.error();

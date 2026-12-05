@@ -59,6 +59,8 @@
   .marca{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);font-size:15px}
   .yo{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
   .leaflet-popup-content{margin:10px 12px;font:inherit;font-size:.85rem}
+  .pop .dd{margin-top:6px;font-size:.82rem;line-height:1.35;color:#1d3b2a}
+  .pop .dd small{color:var(--suave)}
   .pop-tit{font-weight:700;font-size:.95rem}
   .pop img{width:100%;border-radius:8px;margin-top:6px}
   .lugar{display:flex;gap:10px;align-items:flex-start}
@@ -203,18 +205,19 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION = 'v5';
+const VERSION = 'v6';
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const INICIO = '2026-12-29', FIN = '2027-01-03';
-const HOTEL = [53.3486, -6.2396]; // centro aproximado del mapa si aún no hay coordenadas
-const LS = { datos:'vd_datos', autor:'vd_autor', clave:'vd_clave', seccion:'vd_seccion', dia:'vd_dia', trad:'vd_trad' };
+const HOTEL = [53.3486, -6.2396];
+const HOTEL_C = [53.348029, -6.236798]; // The Samuel Hotel (para distancias) // centro aproximado del mapa si aún no hay coordenadas
+const LS = { datos:'vd_datos', autor:'vd_autor', clave:'vd_clave', seccion:'vd_seccion', dia:'vd_dia', trad:'vd_trad', capa:'vd_capa' };
 
 let datos = leerJSON(LS.datos) || null;
 let seccion = localStorage.getItem(LS.seccion) || 'programa';
 let dia = null;
 let cola = [];
 let recActividad = null, recFotoB64 = null;
-let miPos = null;           // {lat, lon} cuando el usuario la pide
+let miPos = null, miPosT = 0; // posición del usuario [lat,lon] y cuándo se obtuvo
 let filtroMapa = 'Todos', filtroComer = 'Todos', textoFrases = '';
 
 // ---------- Utilidades ----------
@@ -237,6 +240,10 @@ function comoLlegar(l){const c=coords(l);
 function distancia(a,b){const R=6371000,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dg=r(b[1]-a[1]);
   const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function ordenMomento(m){m=String(m||'').toLowerCase();return m.startsWith('desa')?'1':m.startsWith('brunch')?'2':m.startsWith('comida')?'3':m.startsWith('merienda')?'4':m.startsWith('cena')?'5':'6'}
+// Distancia a pie ESTIMADA: línea recta +30 % (calles) a ~80 m/min. No usa internet.
+function aPie(a,b){const m=distancia(a,b)*1.3,min=Math.max(1,Math.round(m/80));
+  const t=min<60?min+' min':Math.floor(min/60)+' h '+(min%60?String(min%60).padStart(2,'0')+' min':'');
+  return '≈ '+(Math.round(m/10)*10).toLocaleString('es-ES')+' m · '+t+' a pie'}
 function textoDist(m){return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km'}
 
 // Categorías de lugares: emoji, color y grupo de filtro
@@ -373,7 +380,27 @@ function htmlIdea(i){
 }
 
 // ---------- Mapa ----------
-let mapaL=null, capaMarcas=null, marcaYo=null, marcasPorId={};
+let mapaL=null, capaMarcas=null, marcaYo=null, marcasPorId={}, capaPlano=null, capaAerea=null;
+let aerea = localStorage.getItem(LS.capa)==='aerea';
+function ponerCapa(a){
+  aerea=a;try{localStorage.setItem(LS.capa,a?'aerea':'plano')}catch(_){}
+  if(!mapaL)return;
+  (a?capaPlano:capaAerea).remove();(a?capaAerea:capaPlano).addTo(mapaL);
+  const b=$('btnCapa');if(b)b.textContent=a?'🗺️ Ver plano':'🛰️ Vista aérea';
+}
+// Texto de distancias del pop-up: al hotel y a la posición actual
+function htmlDist(p){
+  if(p.categoria==='Recuerdo'||p.categoria==='Hotel')return'';
+  const c=p._c;let h='';
+  if(p.categoria==='Excursión'){h+=`<div class="dd">🏨 Hotel: a ${Math.round(distancia(HOTEL_C,c)/1000)} km (en bus o coche)</div>`}
+  else{
+    h+=`<div class="dd">🏨 Hotel: <b>${aPie(HOTEL_C,c)}</b></div>`;
+    if(miPos){const edad=Math.round((Date.now()-miPosT)/60000);
+      h+=`<div class="dd">📍 Tú: <b>${aPie(miPos,c)}</b>${edad>=2?` <small>(posición de hace ${edad} min)</small>`:''}</div>`}
+    else h+=`<div class="dd"><button class="btn peq" data-calc="1">📍 Calcular desde mi posición</button></div>`;
+  }
+  return h;
+}
 function puntosMapa(){
   const ls=(datos.lugares||[]).filter(l=>coords(l)).map(l=>({...l,_c:coords(l)}));
   const rec=[...(datos.diario||[]),...cola.map(r=>({...r,foto_url:r.miniatura}))].filter(r=>coords(r)).map((r,i)=>({
@@ -384,21 +411,31 @@ function pintarMapa(){
   const grupos=['Todos','Hotel','Visitas','Comer','Pubs','Transporte','Excursión','Recuerdos'];
   $('contenido').innerHTML=`<div class="filtros" id="filtrosMapa">${grupos.map(g=>`<button data-f="${g}" class="${g===filtroMapa?'act':''}">${g}</button>`).join('')}</div>
     <div id="mapa"></div>
-    <div class="botones"><button class="btn" id="btnYo">📍 Mi posición</button></div>
-    <div class="nota" style="margin-top:8px">Las zonas del mapa que veas con conexión quedan guardadas para verlas sin ella.</div>
+    <div class="botones"><button class="btn" id="btnYo">📍 Mi posición</button><button class="btn" id="btnCapa"></button></div>
+    <div class="nota" style="margin-top:8px">Las zonas del mapa que veas con conexión quedan guardadas para verlas sin ella. Las distancias a pie son estimadas.</div>
     <div id="listaMapa"></div>`;
   if(typeof L==='undefined'){$('mapa').innerHTML='<div class="vacio">No se pudo cargar el mapa.</div>';return}
   if(mapaL){mapaL.remove();mapaL=null}
   mapaL=L.map('mapa',{zoomControl:true}).setView(HOTEL,14);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,
-    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mapaL);
+  capaPlano=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,
+    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+  capaAerea=L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18,crossOrigin:true,
+      attribution:'Imágenes © Esri, Maxar, Earthstar Geographics'}),
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18,crossOrigin:true})]);
+  let fallosAerea=0;
+  capaAerea.getLayers()[0].on('tileerror',()=>{if(++fallosAerea===6&&aerea&&navigator.onLine){ponerCapa(false);alert('No se pudo cargar la vista aérea. Se vuelve al plano.')}});
+  ponerCapa(aerea);
+  $('btnCapa').onclick=()=>ponerCapa(!aerea);
   capaMarcas=L.layerGroup().addTo(mapaL);
   ponerMarcas(true);
   if(miPos)ponerYo();
+  mapaL.on('popupopen',e=>{const b=e.popup.getElement()?.querySelector('[data-calc]');
+    if(b)b.onclick=()=>{b.disabled=true;b.textContent='Buscando…';pedirPosicion(()=>{ponerYo();e.popup.update()},()=>{b.disabled=false;b.textContent='📍 Calcular desde mi posición'})}});
   $('filtrosMapa').onclick=e=>{const b=e.target.closest('button');if(!b)return;filtroMapa=b.dataset.f;
     document.querySelectorAll('#filtrosMapa button').forEach(x=>x.classList.toggle('act',x===b));ponerMarcas(true)};
   $('btnYo').onclick=()=>pedirPosicion(()=>{ponerYo();mapaL.setView(miPos,15);ponerMarcas(false)});
-  setTimeout(()=>mapaL&&mapaL.invalidateSize(),200);
+  const esteMapa=mapaL;setTimeout(()=>{if(mapaL===esteMapa)esteMapa.invalidateSize()},200); // evita tocar un mapa ya cerrado al repintar
 }
 function ponerMarcas(encuadrar){
   capaMarcas.clearLayers();marcasPorId={};
@@ -406,14 +443,18 @@ function ponerMarcas(encuadrar){
   for(const p of pts){
     const k=cat(p.categoria);
     const m=L.marker(p._c,{icon:L.divIcon({className:'',html:`<div class="marca" style="background:${k.c}">${k.e}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]})});
-    const enlace=p.categoria==='Recuerdo'?'':`<div class="botones"><a class="btn peq" href="${esc(comoLlegar(p))}" target="_blank" rel="noopener">📍 Cómo llegar</a></div>`;
-    m.bindPopup(`<div class="pop"><div class="pop-tit">${esc(p.nombre)}</div><div class="meta">${esc([p.tipo,p.precio].filter(Boolean).join(' · '))}</div>
+    const enlace=p.categoria==='Recuerdo'?'':`<div class="botones"><a class="btn peq" href="${esc(comoLlegar(p))}" target="_blank" rel="noopener">📍 Cómo llegar (Google Maps)</a></div>`;
+    m._p=p;
+    m.bindPopup(()=>`<div class="pop"><div class="pop-tit">${esc(p.nombre)}</div><div class="meta">${esc([p.tipo,p.precio].filter(Boolean).join(' · '))}</div>
       ${p.horario?`<div class="meta">🕒 ${esc(p.horario)}</div>`:''}${p.descripcion?`<div>${esc(p.descripcion)}</div>`:''}
-      ${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}${enlace}</div>`);
+      ${htmlDist(p)}${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}${enlace}</div>`);
     m.addTo(capaMarcas);marcasPorId[p.id]=m;
   }
-  const enc=filtroMapa==='Todos'?pts.filter(p=>p.categoria!=='Excursión'):pts;
-  if(encuadrar&&enc.length)mapaL.fitBounds(L.latLngBounds(enc.map(p=>p._c)).pad(.15),{maxZoom:15});
+  // Encuadre inicial: solo Dublin ciudad (hasta 6 km del hotel); Howth, aeropuerto y excursión quedan fuera (se llega con zoom)
+  const amplio=filtroMapa==='Excursión'||filtroMapa==='Transporte';
+  let enc=amplio?pts:pts.filter(p=>p.categoria==='Recuerdo'||distancia(HOTEL_C,p._c)<=6000);
+  if(!enc.length)enc=pts;
+  if(encuadrar&&enc.length)mapaL.fitBounds(L.latLngBounds(enc.map(p=>p._c)).pad(.15),{maxZoom:15,animate:false});
   // Lista bajo el mapa (ordenada por distancia si se conoce la posición)
   let ls=(datos.lugares||[]).filter(l=>filtroMapa==='Todos'||cat(l.categoria).g===filtroMapa);
   if(filtroMapa==='Recuerdos'){$('listaMapa').innerHTML='';return}
@@ -425,10 +466,10 @@ function ponerYo(){
   if(marcaYo)marcaYo.remove();
   marcaYo=L.marker(miPos,{icon:L.divIcon({className:'',html:'<div class="yo"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(mapaL).bindPopup('Estás aquí');
 }
-function pedirPosicion(hecho){
-  if(!navigator.geolocation){alert('Este móvil no permite pedir la ubicación');return}
-  navigator.geolocation.getCurrentPosition(p=>{miPos=[p.coords.latitude,p.coords.longitude];hecho&&hecho()},
-    e=>alert(e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del navegador':'No se pudo obtener la posición'),
+function pedirPosicion(hecho,fallo){
+  if(!navigator.geolocation){alert('Este móvil no permite pedir la ubicación');fallo&&fallo();return}
+  navigator.geolocation.getCurrentPosition(p=>{miPos=[p.coords.latitude,p.coords.longitude];miPosT=Date.now();hecho&&hecho()},
+    e=>{fallo&&fallo();alert(e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del navegador':'No se pudo obtener la posición')},
     {enableHighAccuracy:true,timeout:20000,maximumAge:60000});
 }
 function verEnMapa(id){
@@ -670,7 +711,7 @@ function ubicacionActual(){
   if(!navigator.geolocation){$('ubiEstado').textContent='Este móvil no permite pedir la ubicación';return}
   $('ubiEstado').textContent='Buscando tu posición…';
   navigator.geolocation.getCurrentPosition(
-    p=>{ubiActual={lat:p.coords.latitude,lon:p.coords.longitude,precision:p.coords.accuracy};miPos=[ubiActual.lat,ubiActual.lon];if(ubiModo==='actual')pintarUbi()},
+    p=>{ubiActual={lat:p.coords.latitude,lon:p.coords.longitude,precision:p.coords.accuracy};miPos=[ubiActual.lat,ubiActual.lon];miPosT=Date.now();if(ubiModo==='actual')pintarUbi()},
     e=>{ubiActual=null;if(ubiModo==='actual'){ubiModo='';pintarUbi();$('ubiEstado').textContent=e.code===1?'Sin permiso de ubicación: actívalo en los ajustes del navegador':'No se pudo obtener la posición'}},
     {enableHighAccuracy:true,timeout:30000,maximumAge:60000});
 }
