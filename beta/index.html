@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E4A36" id="metaTema">
+<title>Dublín 2026</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="barra">
+  <div class="barra-in">
+    <div class="marca-app">Dublín <span id="sub"></span></div>
+    <div class="barra-der">
+      <button class="pastilla aviso" id="pendientes" hidden></button>
+      <span class="pastilla" id="estadoRed"></span>
+    </div>
+  </div>
+</header>
+
+<main id="contenido"><p class="vacio">Cargando…</p></main>
+
+<button class="fab" id="fab" aria-label="Añadir foto, gasto o entrada">
+  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>
+</button>
+
+<nav class="inf" id="nav">
+  <button data-s="hoy"><svg viewBox="0 0 24 24"><path d="M4 20V11a8 8 0 0 1 16 0v9z"/><path d="M12 3v17M4 11h16M6.5 6l5.5 5 5.5-5"/></svg>Hoy</button>
+  <button data-s="plan"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>Plan</button>
+  <button data-s="mapa"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.800-6.5 11-6.500 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Mapa</button>
+  <button data-s="fotos"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3 16l5-4.500 4 3.500 3-2.500 6 5"/><circle cx="16" cy="9.500" r="1.300"/></svg>Fotos</button>
+  <button data-s="mas"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg>Más</button>
+</nav>
+
+<div class="velo" id="velo"><div class="hoja" id="hoja" role="dialog" aria-modal="true"></div></div>
+<div class="lupa" id="lupa"></div>
+<div class="tostada" id="tostada" hidden></div>
+
+<input type="file" id="inCamara" accept="image/*" capture="environment" hidden>
+<input type="file" id="inGaleria" accept="image/*" multiple hidden>
+<input type="file" id="inArchivos" multiple hidden>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
