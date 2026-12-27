@@ -1394,6 +1394,20 @@
    "descripcion": "Noria, atracciones, pista de hielo (desde 10,75 €) y mercadillo. Luas Roja: Smithfield.",
    "web": "twinkletown.ie",
    "horario": "11:00–21:00 (hasta el 31/12)"
+  },
+  {
+   "id": "L75",
+   "nombre": "Powerscourt Townhouse Centre",
+   "categoria": "Visita",
+   "tipo": "Centro comercial",
+   "zona": "Centro",
+   "direccion": "59 South William Street, Dublin 2",
+   "lat": "53.342187",
+   "lon": "-6.261938",
+   "precio": "Entrada gratis",
+   "descripcion": "Centro comercial en una casa georgiana con tiendas y cafés. A 5 min de Grafton Street.",
+   "web": "powerscourtcentre.ie",
+   "horario": "29–30/12: 10–18 h · 31/12: 10–17 h · 1/01 cerrado"
   }
  ],
  "comer": [
