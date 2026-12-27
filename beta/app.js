@@ -357,12 +357,14 @@ function pintarMapa(){
   montarLuas();
   ponerMarcas(true);
   verNombres();
+  marcaYo=null;
   if(miPos)ponerYo();
+  seguirPosicion();
   mapaL.on('popupopen',e=>{const el=e.popup.getElement(),b=el&&el.querySelector('[data-calc]');
     if(b)b.onclick=()=>{b.disabled=true;b.textContent='Buscando…';pedirPosicion(()=>{ponerYo();e.popup.update();pintarListaMapa()},()=>{b.disabled=false;b.textContent='📍 Calcular desde mi posición'})}});
   $('filtrosMapa').onclick=e=>{const b=e.target.closest('button');if(!b)return;alternarFiltro(b.dataset.f);
     [].forEach.call(document.querySelectorAll('#filtrosMapa button'),x=>x.classList.toggle('act',x.dataset.f===filtroMapa||(filtroMapa!=='Todos'&&tieneFiltro(x.dataset.f))));ponerMarcas(true)};
-  $('btnYo').onclick=()=>pedirPosicion(()=>{ponerYo();mapaL.setView(miPos,15);pintarListaMapa()});
+  $('btnYo').onclick=()=>!enViaje()?aviso('Tu ubicación saldrá en el mapa a partir del martes 29'):pedirPosicion(()=>{ponerYo();mapaL.setView(miPos,15);pintarListaMapa()});
   const este=mapaL;setTimeout(()=>{if(mapaL===este)este.invalidateSize()},200);
 }
 // ---------- Luas Línea Roja: vía © OpenStreetMap; paradas de TII (data.tii.ie), 27/12/2026 ----------
@@ -445,9 +447,22 @@ function pintarListaMapa(){
   if(miPos)ls=ls.slice().sort((a,b)=>(coords(a)?distancia(miPos,coords(a)):9e9)-(coords(b)?distancia(miPos,coords(b)):9e9));
   $('listaMapa').innerHTML='<h2 class="tit">'+esc(nombreFiltro())+' ('+ls.length+')</h2>'+ls.map(l=>htmlLugar(l,true)).join('');
 }
+// Mi ubicación en el mapa: solo desde el día del viaje, y se actualiza sola mientras el mapa está abierto
+const DIA_VIAJE='2026-12-29';
+function enViaje(){return hoyISO()>=DIA_VIAJE}
+let seguimiento=null;
+function seguirPosicion(){
+  if(seguimiento!==null||!enViaje()||!navigator.geolocation)return;
+  seguimiento=navigator.geolocation.watchPosition(p=>{
+    const primera=!marcaYo;miPos=[p.coords.latitude,p.coords.longitude];miPosT=Date.now();
+    ponerYo();if(primera)pintarListaMapa();
+  },e=>{if(e.code===1){dejarSeguir();aviso('Sin permiso de ubicación: actívalo en los ajustes del navegador')}},
+  {enableHighAccuracy:true,maximumAge:15000});
+}
+function dejarSeguir(){if(seguimiento===null)return;navigator.geolocation.clearWatch(seguimiento);seguimiento=null}
 function ponerYo(){
-  if(!mapaL||!miPos)return;
-  if(marcaYo)marcaYo.remove();
+  if(!mapaL||!miPos||!enViaje())return;
+  if(marcaYo&&mapaL.hasLayer(marcaYo)){marcaYo.setLatLng(miPos);return}
   marcaYo=L.marker(miPos,{icon:L.divIcon({className:'',html:'<div class="yo"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(mapaL).bindPopup('Estás aquí');
 }
 function pedirPosicion(hecho,fallo){
@@ -871,6 +886,7 @@ function pintar(){
   aplicarTema();
   if(!localStorage.getItem(LS.clave)){pintarAlta();return}
   const r=ruta();lupas={};lupaN=0;
+  if(r.s!=='mapa')dejarSeguir();
   $('nav').hidden=false;
   [].forEach.call(document.querySelectorAll('#nav button'),b=>b.classList.toggle('act',b.dataset.s===r.s));
   $('fab').hidden=r.s==='mapa'||r.sub==='ingles';
@@ -931,6 +947,7 @@ document.body.addEventListener('click',e=>{
 });
 window.addEventListener('online',()=>{$('estadoRed').textContent='';cargarDatos(true);subirCola();cargarTiempo()});
 window.addEventListener('offline',()=>{$('estadoRed').textContent='Sin conexión'});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)dejarSeguir();else if(ruta().s==='mapa'&&mapaL)seguirPosicion()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){subirCola();cargarTiempo();const r=ruta();if(r.s!=='mapa'&&r.sub!=='ingles'&&!capa)cargarDatos(true)}});
 setInterval(subirCola,60000);
 setInterval(()=>{if(!capa&&ruta().s==='hoy'&&!document.hidden)pintar()},5*60000);
