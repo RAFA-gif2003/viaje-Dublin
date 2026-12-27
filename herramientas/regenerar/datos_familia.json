@@ -1478,6 +1478,20 @@
    "horario": "Lu–ju 12:00–23:30, vi–sá hasta 00:30, do hasta 23:00 (sin confirmar en fiestas)",
    "descripcion": "Comida hasta las 21:00. Música en directo jueves a sábado desde las 21:00.",
    "web": "madigansdublin.com"
+  },
+  {
+   "id": "L81",
+   "nombre": "The Silver Penny (Wetherspoon)",
+   "categoria": "Pub",
+   "tipo": "Pub barato con comida",
+   "zona": "O'Connell Street",
+   "direccion": "12A Abbey Street Lower, Dublin 1",
+   "lat": "53.3491436",
+   "lon": "-6.2565441",
+   "precio": "Barato",
+   "horario": "Do–ju 8:00–00:00, vi–sá hasta 01:00 (sin confirmar en fiestas)",
+   "descripcion": "Cadena económica. Se pide con QR desde la mesa.",
+   "web": "jdwetherspoon.com/pubs/the-silver-penny-dublin"
   }
  ],
  "comer": [
