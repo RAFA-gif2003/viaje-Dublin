@@ -1,4 +1,7 @@
-# Regenerar las apps del viaje (/familia/ y /previo/)
+# Regenerar la app del viaje (/familia/)
+
+> /previo/ se retiró de la web el 27/12/2026. **No volver a generarla ni publicarla.**
+> Lo que sigue sobre «previo» queda solo como referencia.
 
 Las apps de `familia/` y `previo/` llevan los datos **dentro** del `index.html`
 (no leen la hoja en directo, a diferencia de la app principal v6 de la raíz).
