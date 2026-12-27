@@ -328,6 +328,8 @@ function pintarMapa(){
   if(typeof L==='undefined'){$('mapa').innerHTML='<p class="vacio">No se pudo cargar el mapa.</p>';return}
   if(mapaL){mapaL.remove();mapaL=null}
   mapaL=L.map('mapa',{zoomControl:true}).setView(hotel(),14);
+  const verNombres=()=>mapaL.getContainer().classList.toggle('con-nombres',mapaL.getZoom()>=ZOOM_NOMBRES);
+  mapaL.on('zoomend',verNombres);
   capaPlano=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,
     attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
   capaAerea=L.layerGroup([
@@ -340,6 +342,7 @@ function pintarMapa(){
   $('btnCapa').onclick=()=>ponerCapa(!aerea);
   capaMarcas=L.layerGroup().addTo(mapaL);
   ponerMarcas(true);
+  verNombres();
   if(miPos)ponerYo();
   mapaL.on('popupopen',e=>{const el=e.popup.getElement(),b=el&&el.querySelector('[data-calc]');
     if(b)b.onclick=()=>{b.disabled=true;b.textContent='Buscando…';pedirPosicion(()=>{ponerYo();e.popup.update();pintarListaMapa()},()=>{b.disabled=false;b.textContent='📍 Calcular desde mi posición'})}});
@@ -348,6 +351,7 @@ function pintarMapa(){
   $('btnYo').onclick=()=>pedirPosicion(()=>{ponerYo();mapaL.setView(miPos,15);pintarListaMapa()});
   const este=mapaL;setTimeout(()=>{if(mapaL===este)este.invalidateSize()},200);
 }
+const ZOOM_NOMBRES=16;
 function ponerMarcas(encuadrar){
   capaMarcas.clearLayers();marcasPorId={};
   const H=hotel(),pts=puntosMapa().filter(p=>filtroMapa==='Todos'||cat(p.categoria).g===filtroMapa);
@@ -358,6 +362,7 @@ function ponerMarcas(encuadrar){
     m.bindPopup(()=>'<div class="pop"><div class="pop-tit">'+esc(p.nombre)+'</div><div class="meta">'+esc([p.tipo,p.precio].filter(Boolean).join(' · '))+'</div>'+
       (p.horario?'<div class="meta">🕒 '+esc(p.horario)+'</div>':'')+(p.descripcion?'<div>'+esc(p.descripcion)+'</div>':'')+
       htmlDist(p)+(p.foto?'<img src="'+esc(p.foto)+'" alt="">':'')+enlace+'</div>');
+    if(p.categoria!=='Recuerdo')m.bindTooltip(esc(p.nombre),{permanent:true,direction:'bottom',offset:[0,14],className:'nombre-sitio'});
     m.addTo(capaMarcas);marcasPorId[p.id]=m;
   });
   const amplio=filtroMapa==='Excursión'||filtroMapa==='Transporte';

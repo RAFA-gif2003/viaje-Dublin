@@ -59,6 +59,9 @@
   .marca{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);font-size:15px}
   .yo{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px rgba(26,115,232,.35)}
   .leaflet-popup-content{margin:10px 12px;font:inherit;font-size:.85rem}
+  /* Nombres de los sitios en el mapa: solo al acercar */
+  .nombre-sitio{visibility:hidden;font-size:.72rem;font-weight:700;line-height:1.2;padding:2px 6px;color:#1c1c1c;background:#fff}
+  .con-nombres .nombre-sitio{visibility:visible}
   .pop .dd{margin-top:6px;font-size:.82rem;line-height:1.35;color:#1d3b2a}
   .pop .dd small{color:var(--suave)}
   .pop-tit{font-weight:700;font-size:.95rem}
@@ -205,7 +208,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION = 'v6';
+const VERSION = 'v7';
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const INICIO = '2026-12-29', FIN = '2027-01-03';
 const HOTEL = [53.3486, -6.2396];
@@ -417,6 +420,8 @@ function pintarMapa(){
   if(typeof L==='undefined'){$('mapa').innerHTML='<div class="vacio">No se pudo cargar el mapa.</div>';return}
   if(mapaL){mapaL.remove();mapaL=null}
   mapaL=L.map('mapa',{zoomControl:true}).setView(HOTEL,14);
+  const verNombres=()=>mapaL.getContainer().classList.toggle('con-nombres',mapaL.getZoom()>=ZOOM_NOMBRES);
+  mapaL.on('zoomend',verNombres);
   capaPlano=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,
     attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
   capaAerea=L.layerGroup([
@@ -429,6 +434,7 @@ function pintarMapa(){
   $('btnCapa').onclick=()=>ponerCapa(!aerea);
   capaMarcas=L.layerGroup().addTo(mapaL);
   ponerMarcas(true);
+  verNombres();
   if(miPos)ponerYo();
   mapaL.on('popupopen',e=>{const b=e.popup.getElement()?.querySelector('[data-calc]');
     if(b)b.onclick=()=>{b.disabled=true;b.textContent='Buscando…';pedirPosicion(()=>{ponerYo();e.popup.update()},()=>{b.disabled=false;b.textContent='📍 Calcular desde mi posición'})}});
@@ -437,6 +443,7 @@ function pintarMapa(){
   $('btnYo').onclick=()=>pedirPosicion(()=>{ponerYo();mapaL.setView(miPos,15);ponerMarcas(false)});
   const esteMapa=mapaL;setTimeout(()=>{if(mapaL===esteMapa)esteMapa.invalidateSize()},200); // evita tocar un mapa ya cerrado al repintar
 }
+const ZOOM_NOMBRES=16;
 function ponerMarcas(encuadrar){
   capaMarcas.clearLayers();marcasPorId={};
   const pts=puntosMapa().filter(p=>filtroMapa==='Todos'||cat(p.categoria).g===filtroMapa);
@@ -448,6 +455,7 @@ function ponerMarcas(encuadrar){
     m.bindPopup(()=>`<div class="pop"><div class="pop-tit">${esc(p.nombre)}</div><div class="meta">${esc([p.tipo,p.precio].filter(Boolean).join(' · '))}</div>
       ${p.horario?`<div class="meta">🕒 ${esc(p.horario)}</div>`:''}${p.descripcion?`<div>${esc(p.descripcion)}</div>`:''}
       ${htmlDist(p)}${p.foto?`<img src="${esc(p.foto)}" alt="">`:''}${enlace}</div>`);
+    if(p.categoria!=='Recuerdo')m.bindTooltip(esc(p.nombre),{permanent:true,direction:'bottom',offset:[0,14],className:'nombre-sitio'});
     m.addTo(capaMarcas);marcasPorId[p.id]=m;
   }
   // Encuadre inicial: solo Dublin ciudad (hasta 6 km del hotel); Howth, aeropuerto y excursión quedan fuera (se llega con zoom)
