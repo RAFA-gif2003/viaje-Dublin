@@ -335,7 +335,7 @@ function enlacesWeb(p){
 }
 function pintarMapa(){
   const grupos=['Todos','Hotel','Visitas','Comer','Pubs','Luas','Transporte','Excursión','Recuerdos'];
-  $('contenido').innerHTML='<div class="filtros" id="filtrosMapa">'+grupos.map(g=>'<button data-f="'+g+'" class="'+(g===filtroMapa?'act':'')+'">'+g+'</button>').join('')+'</div>'+
+  $('contenido').innerHTML='<div class="filtros" id="filtrosMapa">'+grupos.map(g=>'<button data-f="'+g+'" class="'+((g===filtroMapa||(filtroMapa!=='Todos'&&tieneFiltro(g)))?'act':'')+'">'+g+'</button>').join('')+'</div>'+
     '<div id="mapa"></div><div class="botones"><button class="btn" id="btnYo">📍 Mi posición</button><button class="btn" id="btnCapa"></button><button class="btn" data-ir="mas/ajustes">⬇️ Mapa sin conexión</button></div>'+
     '<p class="entrada" style="margin-top:10px">Las distancias a pie son estimadas.</p><div id="listaMapa"></div>';
   if(typeof L==='undefined'){$('mapa').innerHTML='<p class="vacio">No se pudo cargar el mapa.</p>';return}
@@ -360,8 +360,8 @@ function pintarMapa(){
   if(miPos)ponerYo();
   mapaL.on('popupopen',e=>{const el=e.popup.getElement(),b=el&&el.querySelector('[data-calc]');
     if(b)b.onclick=()=>{b.disabled=true;b.textContent='Buscando…';pedirPosicion(()=>{ponerYo();e.popup.update();pintarListaMapa()},()=>{b.disabled=false;b.textContent='📍 Calcular desde mi posición'})}});
-  $('filtrosMapa').onclick=e=>{const b=e.target.closest('button');if(!b)return;filtroMapa=b.dataset.f;
-    [].forEach.call(document.querySelectorAll('#filtrosMapa button'),x=>x.classList.toggle('act',x===b));ponerMarcas(true)};
+  $('filtrosMapa').onclick=e=>{const b=e.target.closest('button');if(!b)return;alternarFiltro(b.dataset.f);
+    [].forEach.call(document.querySelectorAll('#filtrosMapa button'),x=>x.classList.toggle('act',x.dataset.f===filtroMapa||(filtroMapa!=='Todos'&&tieneFiltro(x.dataset.f))));ponerMarcas(true)};
   $('btnYo').onclick=()=>pedirPosicion(()=>{ponerYo();mapaL.setView(miPos,15);pintarListaMapa()});
   const este=mapaL;setTimeout(()=>{if(mapaL===este)este.invalidateSize()},200);
 }
@@ -373,30 +373,32 @@ let capaLuas=null, marcasLuas=[];
 function montarLuas(){
   capaLuas=L.layerGroup().addTo(mapaL);
   const c=mapaL.getContainer();
-  mapaL.on('zoomend',function(){c.classList.toggle('luas-nombres',mapaL.getZoom()>=14)});
+  mapaL.on('zoomend',verNombresLuas);
   // El + y − se ocultan mientras hay una ventana abierta, para que no la tapen
   mapaL.on('popupopen',function(){c.classList.add('con-popup')});
   mapaL.on('popupclose',function(){c.classList.remove('con-popup')});
 }
+function verNombresLuas(){mapaL.getContainer().classList.toggle('luas-nombres',mapaL.getZoom()>=(filtroMapa!=='Todos'&&tieneFiltro('Luas')?14:ZOOM_NOMBRES))}
 function ponerLuas(encuadrar){
   capaLuas.clearLayers();marcasLuas=[];
   const c=mapaL.getContainer(), solo=filtroMapa==='Luas';
   c.classList.toggle('solo-luas',solo);
-  if(!solo&&filtroMapa!=='Todos'&&filtroMapa!=='Transporte')return;
+  verNombresLuas();
+  if(!tieneFiltro('Luas')&&!tieneFiltro('Transporte'))return;
   L.polyline(LUAS_VIA,{color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(capaLuas);
   L.polyline(LUAS_VIA,{color:'#D7141A',weight:5,interactive:false}).addTo(capaLuas);
-  if(filtroMapa==='Todos')return;
   LUAS_PARADAS.forEach(function(p,i){
-    const t=p[3], n=t?24:14, pos=[p[1],p[2]];
-    const m=L.marker(pos,{zIndexOffset:t?200:0,icon:L.divIcon({className:'',html:'<div class="luas-p luas-'+(t||'n')+'">'+LUAS_TIPO[t].i+'</div>',iconSize:[n,n],iconAnchor:[n/2,n/2],popupAnchor:[0,-n/2]})});
-    m.bindPopup(function(){return '<div class="pop"><div class="pop-tit">🚋 '+esc(p[0])+'</div><div class="meta">Luas Línea Roja · '+LUAS_TIPO[t].t+'</div>'+
+    // En «Todos» van como circulitos pequeños, por encima de los sitios para que se vean
+    const t=filtroMapa==='Todos'?'':p[3], n=t?24:14, pos=[p[1],p[2]];
+    const m=L.marker(pos,{zIndexOffset:t?1100:1000,icon:L.divIcon({className:'',html:'<div class="luas-p luas-'+(t||'n')+'">'+LUAS_TIPO[t].i+'</div>',iconSize:[n,n],iconAnchor:[n/2,n/2],popupAnchor:[0,-n/2]})});
+    m.bindPopup(function(){return '<div class="pop"><div class="pop-tit">🚋 '+esc(p[0])+'</div><div class="meta">Luas Línea Roja · '+LUAS_TIPO[p[3]].t+'</div>'+
       htmlDist({categoria:'Transporte',_c:pos})+'<div class="botones"><a class="btn peq" href="'+esc(comoLlegar({nombre:p[0]+' Luas stop',lat:p[1],lon:p[2],_c:pos}))+'" target="_blank" rel="noopener">📍 Cómo llegar</a></div></div>'});
     const arriba=i%2===0;
     m.bindTooltip(esc(p[0]),{permanent:true,direction:arriba?'top':'bottom',offset:[0,arriba?-n/2:n/2],className:'nombre-luas'+(t==='h'||t==='g'?' fija':'')});
     m.addTo(capaLuas);marcasLuas.push(m);
   });
   if(solo&&encuadrar)mapaL.setView([53.3484,-6.2440],14,{animate:false});
-  c.classList.toggle('luas-nombres',mapaL.getZoom()>=14);
+  verNombresLuas();
 }
 function listaLuas(){
   const el=$('listaMapa');
@@ -405,10 +407,19 @@ function listaLuas(){
   el.querySelector('ol').onclick=function(e){const b=e.target.closest('[data-luas]');if(!b)return;const m=marcasLuas[+b.dataset.luas];
     mapaL.setView(m.getLatLng(),15,{animate:false});m.openPopup();$('mapa').scrollIntoView({block:'center'})};
 }
+// Filtros del mapa: se pueden combinar. filtroMapa = 'Todos' o 'Hotel|Visitas|…'
+function tieneFiltro(g){return filtroMapa==='Todos'||filtroMapa.split('|').indexOf(g)>=0}
+function alternarFiltro(f){
+  if(f==='Todos'){filtroMapa='Todos';return}
+  const s=filtroMapa==='Todos'?[]:filtroMapa.split('|'), i=s.indexOf(f);
+  if(i<0)s.push(f);else s.splice(i,1);
+  filtroMapa=s.join('|')||'Todos';
+}
+function nombreFiltro(){return filtroMapa==='Todos'?'Todos los sitios':filtroMapa.split('|').join(' + ')}
 const ZOOM_NOMBRES=16;
 function ponerMarcas(encuadrar){
   capaMarcas.clearLayers();marcasPorId={};
-  const H=hotel(),pts=puntosMapa().filter(p=>filtroMapa==='Todos'||cat(p.categoria).g===filtroMapa||(filtroMapa==='Luas'&&p.categoria==='Hotel'));
+  const H=hotel(),pts=puntosMapa().filter(p=>tieneFiltro(cat(p.categoria).g)||(filtroMapa==='Luas'&&p.categoria==='Hotel'));
   pts.forEach(p=>{
     const k=cat(p.categoria);
     const m=L.marker(p._c,{icon:L.divIcon({className:'',html:'<div class="marca" style="background:'+k.c+'">'+k.e+'</div>',iconSize:[30,34],iconAnchor:[15,17],popupAnchor:[0,-16]})});
@@ -419,7 +430,7 @@ function ponerMarcas(encuadrar){
     if(p.categoria!=='Recuerdo')m.bindTooltip(esc(p.nombre),{permanent:true,direction:'bottom',offset:[0,14],className:'nombre-sitio'});
     m.addTo(capaMarcas);marcasPorId[p.id]=m;
   });
-  const amplio=filtroMapa==='Excursión'||filtroMapa==='Transporte';
+  const amplio=filtroMapa!=='Todos'&&(tieneFiltro('Excursión')||tieneFiltro('Transporte'));
   let enc=amplio?pts:pts.filter(p=>p.categoria==='Recuerdo'||distancia(H,p._c)<=6000);
   if(!enc.length)enc=pts;
   if(encuadrar&&enc.length)mapaL.fitBounds(L.latLngBounds(enc.map(p=>p._c)).pad(.15),{maxZoom:15,animate:false});
@@ -430,9 +441,9 @@ function pintarListaMapa(){
   if(!$('listaMapa'))return;
   if(filtroMapa==='Luas'){listaLuas();return}
   if(filtroMapa==='Recuerdos'){$('listaMapa').innerHTML='';return}
-  let ls=((datos&&datos.lugares)||[]).filter(l=>filtroMapa==='Todos'||cat(l.categoria).g===filtroMapa);
+  let ls=((datos&&datos.lugares)||[]).filter(l=>tieneFiltro(cat(l.categoria).g));
   if(miPos)ls=ls.slice().sort((a,b)=>(coords(a)?distancia(miPos,coords(a)):9e9)-(coords(b)?distancia(miPos,coords(b)):9e9));
-  $('listaMapa').innerHTML='<h2 class="tit">'+esc(filtroMapa==='Todos'?'Todos los sitios':filtroMapa)+' ('+ls.length+')</h2>'+ls.map(l=>htmlLugar(l,true)).join('');
+  $('listaMapa').innerHTML='<h2 class="tit">'+esc(nombreFiltro())+' ('+ls.length+')</h2>'+ls.map(l=>htmlLugar(l,true)).join('');
 }
 function ponerYo(){
   if(!mapaL||!miPos)return;

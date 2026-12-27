@@ -267,6 +267,7 @@ label,.rotulo{display:block;font-size:.86rem;color:var(--suave);margin:14px 0 5p
   .con-nombres .nombre-sitio{visibility:visible}
 
   /* Luas Línea Roja */
+  #filtrosMapa{flex-wrap:wrap}
   .con-popup .leaflet-control-zoom{visibility:hidden}
   .luas-p{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:6px;border:3px solid #D7141A;background:#fff;color:#16211C;font-size:12px;font-weight:700;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}
   .luas-n{width:14px;height:14px;border-radius:50%}
