@@ -100,7 +100,7 @@ def parche_drive(js, previo, github=False):
         R("const CLAVE_LISTA=","const CON_CLAVE="+('false' if previo else 'true')+";\nconst CLAVE_LISTA=")
         if not previo:
             js=js.replace("'vd_","'vf_").replace("indexedDB.open('viaje-dublin'","indexedDB.open('viaje-familia'")
-            R("const VERSION = 'Versión Drive';","const VERSION = 'v13';")
+            R("const VERSION = 'Versión Drive';","const VERSION = 'v14';")
             R("await cargarDatos();subirCola();","await cargarDatos();cargarServidor().then(subirCola);")
             R("Bienvenido al viaje. Tu nombre se usa en los gastos y las fotos.","Tu nombre se usa en los gastos y las fotos. La clave te la da Rafa.")
         assert 'google.script' not in js
