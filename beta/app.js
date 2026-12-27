@@ -2,6 +2,7 @@
 /* Dublín 2026 · versión nueva (misma hoja y mismo backend v3 que la v6).
    Escrita sin «?.» ni «??» para que también arranque en tabletas antiguas. */
 const VERSION = 'v7 beta 1';
+setTimeout(()=>{const v=document.getElementById('version');if(v)v.textContent=VERSION},0);
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const HOTEL_DEF = [53.348029, -6.236798];
 const FACTOR_CALLE = 1.2; // línea recta → recorrido a pie (ajustado con Guinness: ~4 km reales)

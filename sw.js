@@ -1,6 +1,6 @@
 // Service worker · Viaje Dublín 2026
 // Cambiar CACHE en cada versión publicada.
-const CACHE = 'viaje-dublin-v7';
+const CACHE = 'viaje-dublin-v8';
 const FOTOS = 'viaje-dublin-fotos'; // no cambia entre versiones: conserva las miniaturas
 const COMPARTIDO = 'viaje-dublin-compartido'; // foto recibida desde «Compartir»
 const MAPA = 'viaje-dublin-mapa'; // teselas de OpenStreetMap ya vistas (no cambia entre versiones)
