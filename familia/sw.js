@@ -1,6 +1,6 @@
 // Service worker · Dublín 2026
 // Cambiar CACHE en cada versión publicada.
-const CACHE = 'vf1-10';
+const CACHE = 'vf1-11';
 const PREFIJO = 'vf1-';
 const MAPA = 'viaje-dublin-mapa'; // teselas ya vistas o descargadas (compartida con las otras versiones)
 const BASE = ['./', './index.html', './manifest.webmanifest', '../icon-192.png', '../icon-512.png', '../apple-touch-icon.png'];

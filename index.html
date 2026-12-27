@@ -246,7 +246,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION = 'v13';
+const VERSION = 'v14';
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const INICIO = '2026-12-29', FIN = '2027-01-03';
 const HOTEL = [53.3486, -6.2396];
@@ -521,7 +521,7 @@ function marcaBus(p,sent,hot,chico,nombre){
   const n=hot?26:chico?11:16, pos=[p[2],p[3]];
   const m=L.marker(pos,{zIndexOffset:hot?1200:1050,icon:L.divIcon({className:'',html:'<div class="bus-p bus-'+sent+(hot?' bus-hot':'')+'">'+(hot?'🏨':'')+'</div>',iconSize:[n,n],iconAnchor:[n/2,n/2],popupAnchor:[0,-n/2]})});
   m.bindPopup(function(){return '<div class="pop"><div class="pop-tit">🚌 '+esc(p[0])+'</div>'+(p[1]?'<div class="meta">Parada nº '+esc(p[1])+'</div>':'')+
-    busLineasDe(p).map(function(x){return '<div><span class="bus-num bus-'+x[1]+'">'+x[0]+'</span> '+(x[1]==='i'?'Ida ':'Vuelta ')+esc(x[2])+'</div>'}).join('')+
+    busLineasDe(p).map(function(x){return '<div><span class="bus-num bus-'+x[1]+'">'+x[0]+'</span> '+(x[0]==='784'?(x[1]==='i'?'Al aeropuerto (día 3)':'Llegada (día 29) → hotel'):(x[1]==='i'?'Salir del hotel ':'Volver al hotel')+(x[1]==='i'?esc(x[2]):''))+'</div>'}).join('')+
     htmlDist({categoria:'Transporte',_c:pos})+'<div class="botones"><a class="btn peq" href="'+esc(comoLlegar({nombre:p[0]+' bus stop '+p[1],lat:p[2],lon:p[3],_c:pos}))+'" target="_blank" rel="noopener">📍 Cómo llegar</a></div></div>'});
   if(nombre)m.bindTooltip(nombre,{permanent:true,direction:sent==='i'?'top':'bottom',offset:[0,sent==='i'?-n/2:n/2],className:'nombre-bus bus-'+sent+(hot?' fija':'')});
   m.addTo(capaBus);return m;
@@ -560,7 +560,7 @@ function pintarBusSel(el){
   if(!busElegido()){el.innerHTML='';return}
   const b=function(a,v,t){return '<button type="button" data-'+a+'="'+v+'" class="'+((a==='l'?busLinea:busSent)===v?'act':'')+'">'+t+'</button>'};
   el.innerHTML='<div class="filtros">'+BUS.map(function(x){return b('l',x.l,x.l==='784'?'✈️ 784':x.l)}).join('')+'</div>'+
-    '<div class="filtros">'+b('s','iv','Ambas')+b('s','i','🔵 Ida')+b('s','v','🟠 Vuelta')+'</div>';
+    '<div class="filtros">'+b('s','iv','Ambas')+b('s','i',busLinea==='784'?'🔵 Al aeropuerto (3)':'🔵 Salir del hotel')+b('s','v',busLinea==='784'?'🟠 Llegada (29)':'🟠 Volver al hotel')+'</div>';
   el.onclick=function(e){const t=e.target.closest('button');if(!t)return;
     if(t.dataset.l)busLinea=t.dataset.l;else busSent=t.dataset.s;
     mapaL.closePopup();ponerBus();if(filtroMapa==='Bus')listaBus()};
@@ -572,9 +572,9 @@ function listaBus(){
     return '<h3 class="bus-tit bus-'+s+'">'+tit+'</h3><ol class="bus-lista bus-'+s+'">'+b[s].p.map(function(p,i){const hot=i===(s==='i'?0:b[s].p.length-1);
       return '<li><button type="button" data-bus="'+s+i+'"><span class="bus-p bus-'+s+(hot?' bus-hot':'')+'">'+(hot?'🏨':'')+'</span><span>'+esc(p[0])+(p[1]?' <small>nº '+esc(p[1])+'</small>':'')+'</span></button></li>'}).join('')+'</ol>';
   };
-  el.innerHTML='<h2 class="tit">Bus '+b.l+(b.l==='784'?' · Dublin Express (aeropuerto)':'')+'</h2><p class="bus-leyenda">🔵 Ida: círculo azul, línea continua. 🟠 Vuelta: círculo blanco con borde naranja, línea discontinua. 🏨 parada junto al hotel. Recorridos de OpenStreetMap (27/12): confirma horarios y paradas en el cartel o en la app TFI Live.</p>'+
+  el.innerHTML='<h2 class="tit">Bus '+b.l+(b.l==='784'?' · Dublin Express (aeropuerto)':'')+'</h2><p class="bus-leyenda">🔵 Salir del hotel: círculo azul, línea continua. 🟠 Volver: círculo blanco con borde naranja, línea discontinua. 🏨 parada junto al hotel. Recorridos de OpenStreetMap (27/12): confirma horarios y paradas en el cartel o en la app TFI Live.</p>'+
     (b.l==='784'?'<p class="bus-leyenda"><b>Al llegar:</b> cógelo en el aeropuerto (T1 o T2) y baja en North Wall Quay, parada 7397. Pasa cada 30 min aprox. por la tarde (horario de octubre 2026; no dice si cambia en festivos).</p>':'')+
-    bloque('i','Ida: del hotel hacia '+esc(b.d))+bloque('v','Vuelta: hacia el hotel');
+    bloque('i',b.l==='784'?'Domingo 3: del hotel al aeropuerto':'Salir del hotel hacia '+esc(b.d))+bloque('v',b.l==='784'?'Martes 29: del aeropuerto al hotel':'Volver al hotel');
   el.onclick=function(e){const t=e.target.closest('[data-bus]');if(!t)return;const m=marcasBus[t.dataset.bus];
     mapaL.setView(m.getLatLng(),16,{animate:false});m.openPopup();$('mapa').scrollIntoView({block:'center'})};
 }
