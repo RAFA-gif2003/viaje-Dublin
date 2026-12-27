@@ -293,7 +293,7 @@ function htmlLugar(l,conDist){
     (l.descripcion?'<div class="notas">'+esc(l.descripcion)+'</div>':'')+
     '<div class="botones">'+(c?'<button class="btn peq" data-vermapa="'+esc(l.id)+'">🗺️ En el mapa</button>':'')+
     '<a class="btn peq" href="'+esc(comoLlegar(l))+'" target="_blank" rel="noopener">📍 Cómo llegar</a>'+
-    (l.web?'<a class="btn peq" href="https://'+esc(l.web.replace(/^https?:\/\//,''))+'" target="_blank" rel="noopener">🌐 Web</a>':'')+'</div></div></div>';
+    enlacesWeb(l)+'</div></div></div>';
 }
 
 // ---------- Pantalla: Mapa ----------
@@ -320,6 +320,18 @@ function puntosMapa(){
   const rec=recuerdos().filter(r=>coords(r)).map((r,i)=>({id:'R'+i,nombre:r.comentario||'Recuerdo',categoria:'Recuerdo',
     tipo:(r.autor||'')+(r.fecha_hora?' · '+r.fecha_hora:''),foto:r.foto_url,_c:coords(r)}));
   return ls.concat(rec);
+}
+function enlacesWeb(p){
+  const a=(u,t)=>'<a class="btn peq" href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>';
+  const q=encodeURIComponent, donde=p.categoria==='Excursión'?' Irlanda':' Dublín';
+  let h=p.web?a('https://'+p.web.replace(/^https?:\/\//,''),'🌐 Web oficial'):'';
+  if(['Restaurante','Pub','Café','Comida rápida'].includes(p.categoria))
+    h+=a('https://www.google.com/maps/search/?api=1&query='+q(p.nombre+', '+(p.direccion||'Dublin')),'🍽️ Carta y reservas');
+  else{
+    h+=a('https://www.google.com/search?hl=es&q='+q(p.nombre+donde),'🔎 Información');
+    if(p.categoria==='Visita'||p.categoria==='Excursión')h+=a('https://es.wikipedia.org/w/index.php?search='+q(p.nombre),'📖 Wikipedia');
+  }
+  return h;
 }
 function pintarMapa(){
   const grupos=['Todos','Hotel','Visitas','Comer','Pubs','Transporte','Excursión','Recuerdos'];
@@ -359,7 +371,7 @@ function ponerMarcas(encuadrar){
   pts.forEach(p=>{
     const k=cat(p.categoria);
     const m=L.marker(p._c,{icon:L.divIcon({className:'',html:'<div class="marca" style="background:'+k.c+'">'+k.e+'</div>',iconSize:[30,34],iconAnchor:[15,17],popupAnchor:[0,-16]})});
-    const enlace=p.categoria==='Recuerdo'?'':'<div class="botones"><a class="btn peq" href="'+esc(comoLlegar(p))+'" target="_blank" rel="noopener">📍 Cómo llegar (Google Maps)</a></div>';
+    const enlace=p.categoria==='Recuerdo'?'':'<div class="botones"><a class="btn peq" href="'+esc(comoLlegar(p))+'" target="_blank" rel="noopener">📍 Cómo llegar (Google Maps)</a>'+enlacesWeb(p)+'</div>';
     m.bindPopup(()=>'<div class="pop"><div class="pop-tit">'+esc(p.nombre)+'</div><div class="meta">'+esc([p.tipo,p.precio].filter(Boolean).join(' · '))+'</div>'+
       (p.horario?'<div class="meta">🕒 '+esc(p.horario)+'</div>':'')+(p.descripcion?'<div>'+esc(p.descripcion)+'</div>':'')+
       htmlDist(p)+(p.foto?'<img src="'+esc(p.foto)+'" alt="">':'')+enlace+'</div>');
