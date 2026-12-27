@@ -275,6 +275,27 @@ label,.rotulo{display:block;font-size:.86rem;color:var(--suave);margin:14px 0 5p
   .nombre-luas{display:none;font-size:.7rem;font-weight:700;line-height:1.2;padding:1px 5px;color:#8E0E12;background:#fff;border-color:#D7141A}
   .luas-nombres .nombre-luas,.solo-luas .nombre-luas.fija{display:block}
   .solo-luas .nombre-sitio{display:none}
+  .bus-p{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:100%;height:100%;border-radius:50%;font-size:13px;line-height:1;color:#16211C}
+  .bus-p.bus-i{background:#1565C0;border:2px solid #fff;box-shadow:0 0 0 1px #1565C0}
+  .bus-p.bus-v{background:#fff;border:4px solid #E65100}
+  .bus-p.bus-hot{border-width:3px}
+  .bus-p.bus-i.bus-hot{background:#BBDEFB;border-color:#1565C0}
+  .bus-p.bus-v.bus-hot{background:#FFE0B2}
+  .nombre-bus{display:none;font-size:.7rem;line-height:1.2;padding:1px 5px;background:#fff;color:#0D47A1;border:1px solid #1565C0}
+  .nombre-bus.bus-v{color:#A63A00;border-color:#E65100}
+  .bus-nombres .nombre-bus,.solo-bus .nombre-bus.fija{display:block}
+  .solo-bus .nombre-sitio{display:none}
+  #busSel .filtros{flex-wrap:wrap;padding-bottom:0}
+  #busSel .filtros button{padding:5px 11px;min-height:34px}
+  .bus-num{display:inline-block;min-width:34px;text-align:center;border-radius:5px;font-weight:700;color:#fff;background:#1565C0;padding:0 4px}
+  .bus-num.bus-v{background:#E65100}
+  .bus-leyenda{font-size:.86rem;opacity:.8;margin:0 0 8px}
+  .bus-tit{margin:12px 0 4px;font-size:1rem}
+  .bus-lista{list-style:none;margin:0;padding:0 0 0 12px}
+  .bus-lista li{border-left:4px solid #1565C0}
+  .bus-lista.bus-v li{border-left:4px dashed #E65100}
+  .bus-lista button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin-left:-14px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+  .bus-lista .bus-p{width:24px;height:24px}
   .luas-leyenda{font-size:.86rem;opacity:.8;margin:0 0 8px}
   .luas-lista{list-style:none;margin:0;padding:0 0 0 14px}
   .luas-lista li{border-left:4px solid #D7141A}
