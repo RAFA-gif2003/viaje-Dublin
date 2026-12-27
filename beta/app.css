@@ -265,3 +265,19 @@ label,.rotulo{display:block;font-size:.86rem;color:var(--suave);margin:14px 0 5p
   /* Nombres de los sitios en el mapa: solo al acercar */
   .nombre-sitio{visibility:hidden;font-size:.72rem;font-weight:700;line-height:1.2;padding:2px 6px;color:#1c1c1c;background:#fff}
   .con-nombres .nombre-sitio{visibility:visible}
+
+  /* Luas Línea Roja */
+  .con-popup .leaflet-control-zoom{visibility:hidden}
+  .luas-p{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:6px;border:3px solid #D7141A;background:#fff;color:#16211C;font-size:12px;font-weight:700;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .luas-n{width:14px;height:14px;border-radius:50%}
+  .luas-h{background:#FFE08A}
+  .nombre-luas{display:none;font-size:.7rem;font-weight:700;line-height:1.2;padding:1px 5px;color:#8E0E12;background:#fff;border-color:#D7141A}
+  .luas-nombres .nombre-luas,.solo-luas .nombre-luas.fija{display:block}
+  .solo-luas .nombre-sitio{display:none}
+  .luas-leyenda{font-size:.86rem;opacity:.8;margin:0 0 8px}
+  .luas-lista{list-style:none;margin:0;padding:0 0 0 14px}
+  .luas-lista li{border-left:4px solid #D7141A}
+  .luas-lista button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-left:-14px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+  .luas-lista .luas-p{width:24px}
+  .luas-lista .luas-n{width:14px;height:14px;margin:0 9px 0 5px}
+  .luas-lista .luas-p:not(.luas-n){margin:0 4px 0 0}

@@ -125,6 +125,22 @@
   .lupa.ver{display:flex}.lupa img{max-width:100%;max-height:100%}
   footer{text-align:center;font-size:.72rem;color:var(--suave);padding:6px 10px 0}
   footer a{color:var(--suave)}
+
+  /* Luas Línea Roja */
+  .con-popup .leaflet-control-zoom{visibility:hidden}
+  .luas-p{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:24px;height:24px;border-radius:6px;border:3px solid #D7141A;background:#fff;color:#16211C;font-size:12px;font-weight:700;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .luas-n{width:14px;height:14px;border-radius:50%}
+  .luas-h{background:#FFE08A}
+  .nombre-luas{display:none;font-size:.7rem;font-weight:700;line-height:1.2;padding:1px 5px;color:#8E0E12;background:#fff;border-color:#D7141A}
+  .luas-nombres .nombre-luas,.solo-luas .nombre-luas.fija{display:block}
+  .solo-luas .nombre-sitio{display:none}
+  .luas-leyenda{font-size:.86rem;opacity:.8;margin:0 0 8px}
+  .luas-lista{list-style:none;margin:0;padding:0 0 0 14px}
+  .luas-lista li{border-left:4px solid #D7141A}
+  .luas-lista button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;margin-left:-14px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+  .luas-lista .luas-p{width:24px}
+  .luas-lista .luas-n{width:14px;height:14px;margin:0 9px 0 5px}
+  .luas-lista .luas-p:not(.luas-n){margin:0 4px 0 0}
 </style>
 </head>
 <body>
@@ -208,7 +224,7 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION = 'v10';
+const VERSION = 'v11';
 const API = 'https://script.google.com/macros/s/AKfycbzwwBjAP5Y0G41DBLqovdEUf5z4i1osepNFQsc-7ApB-ijw4s-DOuYlmWj1R2IsMaBO/exec';
 const INICIO = '2026-12-29', FIN = '2027-01-03';
 const HOTEL = [53.3486, -6.2396];
@@ -423,7 +439,7 @@ function enlacesWeb(p){
   return h;
 }
 function pintarMapa(){
-  const grupos=['Todos','Hotel','Visitas','Comer','Pubs','Transporte','Excursión','Recuerdos'];
+  const grupos=['Todos','Hotel','Visitas','Comer','Pubs','Luas','Transporte','Excursión','Recuerdos'];
   $('contenido').innerHTML=`<div class="filtros" id="filtrosMapa">${grupos.map(g=>`<button data-f="${g}" class="${g===filtroMapa?'act':''}">${g}</button>`).join('')}</div>
     <div id="mapa"></div>
     <div class="botones"><button class="btn" id="btnYo">📍 Mi posición</button><button class="btn" id="btnCapa"></button></div>
@@ -445,6 +461,7 @@ function pintarMapa(){
   ponerCapa(aerea);
   $('btnCapa').onclick=()=>ponerCapa(!aerea);
   capaMarcas=L.layerGroup().addTo(mapaL);
+  montarLuas();
   ponerMarcas(true);
   verNombres();
   if(miPos)ponerYo();
@@ -455,10 +472,50 @@ function pintarMapa(){
   $('btnYo').onclick=()=>pedirPosicion(()=>{ponerYo();mapaL.setView(miPos,15);ponerMarcas(false)});
   const esteMapa=mapaL;setTimeout(()=>{if(mapaL===esteMapa)esteMapa.invalidateSize()},200); // evita tocar un mapa ya cerrado al repintar
 }
+// ---------- Luas Línea Roja: vía © OpenStreetMap; paradas de TII (data.tii.ie), 27/12/2026 ----------
+const LUAS_VIA=[[[53.2847,-6.43773],[53.28455,-6.43633],[53.28457,-6.43342],[53.28446,-6.43302],[53.28409,-6.43237],[53.28401,-6.43024],[53.28416,-6.42868],[53.28422,-6.42531],[53.28439,-6.42314],[53.28458,-6.42276],[53.28642,-6.42085],[53.28831,-6.4183],[53.28861,-6.41765],[53.29444,-6.39147],[53.29633,-6.38366],[53.29641,-6.3829]],[[53.29641,-6.3829],[53.29743,-6.37825],[53.29772,-6.3775],[53.2985,-6.3762]],[[53.2985,-6.3762],[53.2988,-6.37571]],[[53.2988,-6.37571],[53.29914,-6.37515]],[[53.29914,-6.37515],[53.29946,-6.37463]],[[53.29946,-6.37463],[53.30019,-6.37354],[53.30063,-6.37322],[53.30195,-6.37036],[53.30277,-6.36821],[53.30419,-6.36389],[53.30523,-6.36146]],[[53.30523,-6.36146],[53.30604,-6.35969],[53.30637,-6.35917],[53.30698,-6.35882],[53.30758,-6.35898],[53.30919,-6.36071],[53.31209,-6.36304],[53.31332,-6.36469],[53.3154,-6.36694],[53.31595,-6.36903],[53.31618,-6.36954],[53.31744,-6.37012]],[[53.31744,-6.37012],[53.31773,-6.37012]],[[53.31773,-6.37012],[53.31782,-6.37006]],[[53.31782,-6.37006],[53.31804,-6.3699]],[[53.31804,-6.3699],[53.31845,-6.36951],[53.31871,-6.36889]],[[53.31871,-6.36889],[53.31888,-6.36823]],[[53.31888,-6.36823],[53.319,-6.36712],[53.31902,-6.36585],[53.3192,-6.36495],[53.32571,-6.34683],[53.32699,-6.34233],[53.3285,-6.33606],[53.32887,-6.33487],[53.33013,-6.33208],[53.33067,-6.33131],[53.33165,-6.33021],[53.33356,-6.32891],[53.33396,-6.32858],[53.33415,-6.32823],[53.33456,-6.32541],[53.33678,-6.3063]],[[53.33678,-6.3063],[53.33692,-6.30574]],[[53.33692,-6.30574],[53.33715,-6.30443],[53.33852,-6.29201]],[[53.33852,-6.29201],[53.33864,-6.29143],[53.33892,-6.29096],[53.33931,-6.29074],[53.33968,-6.29081]],[[53.33968,-6.29081],[53.34136,-6.29189]],[[53.34136,-6.29189],[53.34155,-6.29216],[53.34149,-6.29285],[53.34158,-6.29314],[53.34238,-6.29358],[53.34254,-6.29339],[53.343,-6.29132]],[[53.343,-6.29132],[53.34319,-6.29103],[53.34364,-6.29125]],[[53.34364,-6.29125],[53.34596,-6.29164]],[[53.34596,-6.29164],[53.34627,-6.29173]],[[53.34627,-6.29173],[53.34716,-6.29182]],[[53.34716,-6.29182],[53.34728,-6.29183]],[[53.34728,-6.29183],[53.34765,-6.29189]],[[53.34765,-6.29189],[53.34778,-6.29189]],[[53.34778,-6.29189],[53.34796,-6.29149],[53.34799,-6.28993],[53.34784,-6.28534],[53.34719,-6.28006],[53.34716,-6.27883]],[[53.34716,-6.27883],[53.34711,-6.27532],[53.34681,-6.27252],[53.3474,-6.26749],[53.34797,-6.26365],[53.34845,-6.25921]],[[53.34845,-6.25921],[53.34905,-6.25546],[53.34947,-6.25387],[53.34956,-6.25303]],[[53.34956,-6.25303],[53.34967,-6.25272],[53.35015,-6.25238]],[[53.35015,-6.25238],[53.35024,-6.25196],[53.35002,-6.25106]],[[53.35002,-6.25106],[53.35002,-6.25104]],[[53.35002,-6.25104],[53.34994,-6.25]],[[53.34994,-6.25],[53.3497,-6.24943],[53.34963,-6.24901]],[[53.34963,-6.24901],[53.34961,-6.24869]],[[53.34961,-6.24869],[53.34958,-6.24813]],[[53.34958,-6.24813],[53.34907,-6.24063]],[[53.34907,-6.24063],[53.34902,-6.23999]],[[53.34902,-6.23999],[53.34886,-6.23777]],[[53.34886,-6.23777],[53.34845,-6.23087]],[[53.34845,-6.23087],[53.34839,-6.23011]],[[53.34839,-6.23011],[53.34831,-6.22879]],[[53.28748,-6.37463],[53.28726,-6.37591]],[[53.28726,-6.37591],[53.28728,-6.37621]],[[53.28728,-6.37621],[53.28734,-6.37651]],[[53.28734,-6.37651],[53.2874,-6.37673]],[[53.2874,-6.37673],[53.28748,-6.37693]],[[53.28748,-6.37693],[53.28758,-6.37714]],[[53.28758,-6.37714],[53.28896,-6.37839],[53.29013,-6.37977],[53.29406,-6.38508],[53.29469,-6.38516],[53.29579,-6.38457],[53.29618,-6.38394],[53.29641,-6.3829]],[[53.35002,-6.25104],[53.35006,-6.25057],[53.35064,-6.25014]],[[53.35064,-6.25014],[53.35091,-6.24996]]];
+const LUAS_PARADAS=[["The Point",53.34835,-6.22926,"f"],["Spencer Dock",53.34882,-6.23715,"h"],["Mayor Square - NCI",53.34925,-6.24339,""],["George's Dock",53.34953,-6.24758,""],["Connolly",53.35092,-6.24994,"t"],["Busáras",53.35008,-6.25145,"t"],["Abbey Street",53.34859,-6.25817,"t"],["Jervis",53.34769,-6.26533,""],["Four Courts",53.34686,-6.27344,""],["Smithfield",53.34713,-6.27773,""],["Museum",53.34787,-6.28671,""],["Heuston",53.34665,-6.29181,"t"],["James's",53.34194,-6.29336,"g"],["Fatima",53.33844,-6.29255,""],["Rialto",53.33791,-6.29724,""],["Suir Road",53.33662,-6.30721,""],["Goldenbridge",53.33589,-6.31357,""],["Drimnagh",53.33536,-6.31816,""],["Blackhorse",53.33426,-6.32739,""],["Bluebell",53.3293,-6.33379,""],["Kylemore",53.32666,-6.34344,""],["Red Cow",53.31683,-6.36987,""],["Kingswood",53.30369,-6.36525,""],["Belgard",53.29929,-6.37489,""],["Cookstown",53.29351,-6.3844,""],["Hospital",53.28937,-6.37885,""],["Tallaght",53.28749,-6.37459,"f"],["Fettercairn",53.29352,-6.39555,""],["Cheeverstown",53.29098,-6.40685,""],["Citywest Campus",53.28783,-6.41891,""],["Fortunestown",53.28425,-6.4246,""],["Saggart",53.28468,-6.43776,"f"]];
+const LUAS_TIPO={h:{i:'🏨',t:'La parada del hotel'},g:{i:'🍺',t:'Guinness Storehouse'},t:{i:'⇄',t:'Enlace con tren, bus o Línea Verde'},f:{i:'🏁',t:'Final de línea'},'':{i:'',t:'Parada'}};
+let capaLuas=null, marcasLuas=[];
+function montarLuas(){
+  capaLuas=L.layerGroup().addTo(mapaL);
+  const c=mapaL.getContainer();
+  mapaL.on('zoomend',function(){c.classList.toggle('luas-nombres',mapaL.getZoom()>=14)});
+  // El + y − se ocultan mientras hay una ventana abierta, para que no la tapen
+  mapaL.on('popupopen',function(){c.classList.add('con-popup')});
+  mapaL.on('popupclose',function(){c.classList.remove('con-popup')});
+}
+function ponerLuas(encuadrar){
+  capaLuas.clearLayers();marcasLuas=[];
+  const c=mapaL.getContainer(), solo=filtroMapa==='Luas';
+  c.classList.toggle('solo-luas',solo);
+  if(!solo&&filtroMapa!=='Todos'&&filtroMapa!=='Transporte')return;
+  L.polyline(LUAS_VIA,{color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(capaLuas);
+  L.polyline(LUAS_VIA,{color:'#D7141A',weight:5,interactive:false}).addTo(capaLuas);
+  if(filtroMapa==='Todos')return;
+  LUAS_PARADAS.forEach(function(p,i){
+    const t=p[3], n=t?24:14, pos=[p[1],p[2]];
+    const m=L.marker(pos,{zIndexOffset:t?200:0,icon:L.divIcon({className:'',html:'<div class="luas-p luas-'+(t||'n')+'">'+LUAS_TIPO[t].i+'</div>',iconSize:[n,n],iconAnchor:[n/2,n/2],popupAnchor:[0,-n/2]})});
+    m.bindPopup(function(){return '<div class="pop"><div class="pop-tit">🚋 '+esc(p[0])+'</div><div class="meta">Luas Línea Roja · '+LUAS_TIPO[t].t+'</div>'+
+      htmlDist({categoria:'Transporte',_c:pos})+'<div class="botones"><a class="btn peq" href="'+esc(comoLlegar({nombre:p[0]+' Luas stop',lat:p[1],lon:p[2],_c:pos}))+'" target="_blank" rel="noopener">📍 Cómo llegar</a></div></div>'});
+    const arriba=i%2===0;
+    m.bindTooltip(esc(p[0]),{permanent:true,direction:arriba?'top':'bottom',offset:[0,arriba?-n/2:n/2],className:'nombre-luas'+(t==='h'||t==='g'?' fija':'')});
+    m.addTo(capaLuas);marcasLuas.push(m);
+  });
+  if(solo&&encuadrar)mapaL.setView([53.3484,-6.2440],14,{animate:false});
+  c.classList.toggle('luas-nombres',mapaL.getZoom()>=14);
+}
+function listaLuas(){
+  const el=$('listaMapa');
+  el.innerHTML='<h2 class="tit">Luas · Línea Roja</h2><p class="luas-leyenda">🏨 parada del hotel · 🍺 Guinness · ⇄ enlace · 🏁 final. En Belgard se divide: Tallaght o Saggart. Toca una parada para verla en el mapa.</p><ol class="luas-lista">'+
+    LUAS_PARADAS.map(function(p,i){return '<li><button type="button" data-luas="'+i+'"><span class="luas-p luas-'+(p[3]||'n')+'">'+LUAS_TIPO[p[3]].i+'</span>'+esc(p[0])+(p[0]==='Cookstown'?' <small>(ramal Tallaght)</small>':p[0]==='Fettercairn'?' <small>(ramal Saggart)</small>':'')+'</button></li>'}).join('')+'</ol>';
+  el.querySelector('ol').onclick=function(e){const b=e.target.closest('[data-luas]');if(!b)return;const m=marcasLuas[+b.dataset.luas];
+    mapaL.setView(m.getLatLng(),15,{animate:false});m.openPopup();$('mapa').scrollIntoView({block:'center'})};
+}
 const ZOOM_NOMBRES=16;
 function ponerMarcas(encuadrar){
   capaMarcas.clearLayers();marcasPorId={};
-  const pts=puntosMapa().filter(p=>filtroMapa==='Todos'||cat(p.categoria).g===filtroMapa);
+  const pts=puntosMapa().filter(p=>filtroMapa==='Todos'||cat(p.categoria).g===filtroMapa||(filtroMapa==='Luas'&&p.categoria==='Hotel'));
   for(const p of pts){
     const k=cat(p.categoria);
     const m=L.marker(p._c,{icon:L.divIcon({className:'',html:`<div class="marca" style="background:${k.c}">${k.e}</div>`,iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]})});
@@ -475,6 +532,8 @@ function ponerMarcas(encuadrar){
   let enc=amplio?pts:pts.filter(p=>p.categoria==='Recuerdo'||distancia(HOTEL_C,p._c)<=6000);
   if(!enc.length)enc=pts;
   if(encuadrar&&enc.length)mapaL.fitBounds(L.latLngBounds(enc.map(p=>p._c)).pad(.15),{maxZoom:15,animate:false});
+  ponerLuas(encuadrar);
+  if(filtroMapa==='Luas'){listaLuas();return}
   // Lista bajo el mapa (ordenada por distancia si se conoce la posición)
   let ls=(datos.lugares||[]).filter(l=>filtroMapa==='Todos'||cat(l.categoria).g===filtroMapa);
   if(filtroMapa==='Recuerdos'){$('listaMapa').innerHTML='';return}
