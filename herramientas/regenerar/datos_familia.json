@@ -1,6 +1,6 @@
 {
  "ok": true,
- "actualizado": "20/12/2026",
+ "actualizado": "27/12/2026",
  "programa": [
   {
    "id": "P30",
@@ -59,7 +59,7 @@
    "tipo": "visita",
    "estado": "Reservado",
    "precio": "gratis (propina al guía)",
-   "notas": "Reserva A43227965, 3 personas. Encuentro en la entrada del Castillo; termina en Mansion House. Mínimo 5 personas: si no se llega, Civitatis avisa. Si no vais, cancelar",
+   "notas": "Reserva A43227965, 3 personas. Encuentro en la entrada del Castillo; termina en Mansion House. Mínimo 5 personas: si no se llega, Civitatis avisa. Si no vais, cancelar. OJO: el Castillo está cerrado al público hasta el 4/01: confirmar con Civitatis el punto exacto",
    "ambiente": "Mucha gente"
   },
   {
@@ -143,7 +143,7 @@
    "tipo": "ocio",
    "estado": "Opcional",
    "precio": "gratis",
-   "notas": "Comprobar si se repiten este año (antes, 15:30–20:00). Si no, The Brazen Head o The Cobblestone quedan cerca",
+   "notas": "Confirmado: Echoes 15:30–20:00, gratis sin entrada, al aire libre; entrada por Palace Street Gate (Dame Street). Luces intermitentes y láseres. También Music Trail en pubs, 18–21 h. El concierto de The Academy (17–21) está agotado: en lista de espera",
    "ambiente": "Ruidoso"
   },
   {
@@ -233,13 +233,13 @@
   {
    "id": "P48",
    "fecha": "2026-12-31",
-   "hora": "20:00",
-   "actividad": "Countdown Concert en el Castillo de Dublín (20:00–00:30)",
+   "hora": "16:00",
+   "actividad": "Countdown Concert Matinee en el Castillo de Dublín (16:00–18:30)",
    "lugar": "Dublin Castle",
    "tipo": "ocio",
    "estado": "Por decidir",
-   "precio": "~60 € + gastos (precio de 2025)",
-   "notas": "Solo mayores de 18 y al aire libre. Alternativa: Matinee 16:00–18:30",
+   "precio": "9,90 €/pers + 12,5 % gastos",
+   "notas": "Última entrada 18:00. Al aire libre y de pie; luces intermitentes y láseres. Sin paraguas ni bolsos mayores que A4; no se puede volver a entrar. Entrada por Palace Street Gate. Alternativa: concierto 20:00–00:30 (+18)",
    "ambiente": "Ruidoso"
   },
   {
@@ -287,7 +287,7 @@
    "tipo": "ocio",
    "estado": "Opcional",
    "precio": "gratis",
-   "notas": "Al aire libre",
+   "notas": "Sin reserva. Al aire libre; en el Castillo, de pie",
    "ambiente": "Ruidoso"
   },
   {
@@ -311,7 +311,7 @@
    "tipo": "paseo",
    "estado": "Libre",
    "precio": "",
-   "notas": "",
+   "notas": "Opcional: Procession of Light, 17–18 h desde Cook Street, gratis",
    "ambiente": ""
   },
   {
@@ -593,7 +593,7 @@
    "hecho": "No"
   },
   {
-   "tarea": "Nochevieja: entradas Countdown Concert (+18) y reserva de cena temprana",
+   "tarea": "Nochevieja: decidir y comprar la Matinee (16:00–18:30) y reservar cena",
    "responsable": "Todos",
    "hecho": "No"
   },
@@ -747,7 +747,7 @@
    "lat": "53.342886",
    "lon": "-6.267428",
    "precio": "Patio gratis",
-   "descripcion": "Sede de los conciertos de Nochevieja (NYF).",
+   "descripcion": "Cerrado al público hasta el 4/01. Sí hay conciertos de Nochevieja y Año Nuevo (NYF).",
    "web": "dublincastle.ie",
    "horario": ""
   },
@@ -761,7 +761,7 @@
    "lat": "53.342236",
    "lon": "-6.267276",
    "precio": "Gratis",
-   "descripcion": "Manuscritos y arte de todo el mundo, dentro del recinto del Castillo.",
+   "descripcion": "Cerrada hasta el 4/01, igual que el Castillo.",
    "web": "chesterbeatty.ie",
    "horario": ""
   },
@@ -1380,6 +1380,20 @@
    "descripcion": "Castillo y Medieval Mile.",
    "web": "",
    "horario": ""
+  },
+  {
+   "id": "L74",
+   "nombre": "TwinkleTown Smithfield",
+   "categoria": "Visita",
+   "tipo": "Mercadillo y feria navideña",
+   "zona": "Smithfield",
+   "direccion": "Smithfield Square, Dublin 7",
+   "lat": "53.3482",
+   "lon": "-6.2785",
+   "precio": "Entrada gratis; atracciones aparte",
+   "descripcion": "Noria, atracciones, pista de hielo (desde 10,75 €) y mercadillo. Luas Roja: Smithfield.",
+   "web": "twinkletown.ie",
+   "horario": "11:00–21:00 (hasta el 31/12)"
   }
  ],
  "comer": [
