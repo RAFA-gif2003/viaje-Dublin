@@ -1492,6 +1492,20 @@
    "horario": "Do–ju 8:00–00:00, vi–sá hasta 01:00 (sin confirmar en fiestas)",
    "descripcion": "Cadena económica. Se pide con QR desde la mesa.",
    "web": "jdwetherspoon.com/pubs/the-silver-penny-dublin"
+  },
+  {
+   "id": "L24",
+   "nombre": "The Spire · salida free tour",
+   "categoria": "Visita",
+   "tipo": "Punto de encuentro",
+   "zona": "O'Connell Street",
+   "direccion": "The Spire, O'Connell Street Upper, Dublin 1",
+   "lat": "53.349805",
+   "lon": "-6.260310",
+   "precio": "",
+   "horario": "Mié 30/12 a las 10:00",
+   "descripcion": "Salida del free tour por Dublín (Civitatis, 3 personas).",
+   "web": "civitatis.com"
   }
  ],
  "comer": [
