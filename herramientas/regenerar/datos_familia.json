@@ -1,6 +1,6 @@
 {
  "ok": true,
- "actualizado": "27/12/2026",
+ "actualizado": "28/12/2026",
  "programa": [
   {
    "id": "P30",
@@ -75,51 +75,27 @@
    "ambiente": ""
   },
   {
-   "id": "P35",
+   "id": "P68",
    "fecha": "2026-12-30",
    "hora": "10:00",
-   "actividad": "EPIC, Museo de la Emigración Irlandesa",
-   "lugar": "EPIC The Irish Emigration Museum",
+   "actividad": "Free tour por Dublín (Civitatis)",
+   "lugar": "The Spire Dublin",
    "tipo": "visita",
-   "estado": "Pendiente",
-   "precio": "~22 €",
-   "notas": "Alternativa más breve: el barco Jeanie Johnston",
-   "ambiente": ""
-  },
-  {
-   "id": "P36",
-   "fecha": "2026-12-30",
-   "hora": "11:30",
-   "actividad": "Custom House y Famine Memorial",
-   "lugar": "Famine Memorial Custom House Quay Dublin",
-   "tipo": "paseo",
-   "estado": "Libre",
-   "precio": "gratis",
-   "notas": "",
-   "ambiente": "Tranquilo"
-  },
-  {
-   "id": "P37",
-   "fecha": "2026-12-30",
-   "hora": "12:30",
-   "actividad": "O'Connell Street y GPO",
-   "lugar": "GPO O'Connell Street Dublin",
-   "tipo": "paseo",
-   "estado": "Libre",
-   "precio": "",
-   "notas": "",
+   "estado": "Reservado",
+   "precio": "gratis (propina al guía)",
+   "notas": "Reserva A43331266, 3 personas. Encuentro en el Spire (O'Connell Street); salid del hotel a las 9:30 (Luas Roja a Abbey Street y 5 min a pie). Termina en el Castillo sobre las 12:30. Si no vais, cancelar",
    "ambiente": "Mucha gente"
   },
   {
    "id": "P38",
    "fecha": "2026-12-30",
-   "hora": "13:30",
+   "hora": "13:00",
    "actividad": "Comida",
    "lugar": "",
    "tipo": "comida",
    "estado": "Libre",
    "precio": "",
-   "notas": "",
+   "notas": "Cerca del Castillo",
    "ambiente": ""
   },
   {
@@ -168,6 +144,18 @@
    "estado": "Libre",
    "precio": "",
    "notas": "Book of Kells: Trinity cierra del 24/12 al 3/01; solo si aparece entrada oficial",
+   "ambiente": ""
+  },
+  {
+   "id": "P35",
+   "fecha": "2026-12-31",
+   "hora": "10:00",
+   "actividad": "Si llueve: EPIC, Museo de la Emigración (en vez de Trinity)",
+   "lugar": "EPIC The Irish Emigration Museum",
+   "tipo": "visita",
+   "estado": "Opcional",
+   "precio": "~22 €",
+   "notas": "Solo como plan de lluvia. Confirmar horario del 31/12. Audioguía en español",
    "ambiente": ""
   },
   {
@@ -329,35 +317,35 @@
   {
    "id": "P56",
    "fecha": "2027-01-02",
-   "hora": "08:15",
-   "actividad": "Excursión Wicklow, Glendalough y Kilkenny (salida en O'Connell Street, según operador)",
-   "lugar": "O'Connell Street Upper Dublin",
+   "hora": "10:00",
+   "actividad": "Howth por libre (primera opción): del hotel a Connolly, unos 15 min a pie",
+   "lugar": "Connolly Station Dublin",
    "tipo": "excursión",
-   "estado": "Pendiente",
-   "precio": "~40–45 €/pers",
-   "notas": "9–10 h. Reservar con cancelación gratuita",
+   "estado": "Por decidir",
+   "precio": "~4–5 €/pers en DART",
+   "notas": "Alternativa: Wicklow + Glendalough en español (Civitatis), 9:30, 59 €/pers, salida Hugh Lane Gallery, cancelación gratis hasta el 31/12 a las 9:30. Sin reservar; puede quedarse sin plazas. Decidir el 30 o 31/12 según el tiempo",
    "ambiente": ""
   },
   {
    "id": "P57",
    "fecha": "2027-01-02",
-   "hora": "09:30",
-   "actividad": "Wicklow Mountains: paradas panorámicas",
-   "lugar": "Wicklow Gap",
-   "tipo": "excursión",
-   "estado": "Pendiente",
+   "hora": "10:30",
+   "actividad": "DART de Connolly a Howth (unos 30 min)",
+   "lugar": "Connolly Station Dublin",
+   "tipo": "transporte",
+   "estado": "Por decidir",
    "precio": "",
-   "notas": "Según el tiempo",
-   "ambiente": "Tranquilo"
+   "notas": "Sábado: horario de fin de semana",
+   "ambiente": ""
   },
   {
    "id": "P58",
    "fecha": "2027-01-02",
-   "hora": "11:00",
-   "actividad": "Glendalough: monasterio, torre redonda y lagos",
-   "lugar": "Glendalough",
+   "hora": "11:15",
+   "actividad": "Howth: puerto, muelle y faro",
+   "lugar": "Howth Harbour",
    "tipo": "excursión",
-   "estado": "Pendiente",
+   "estado": "Por decidir",
    "precio": "",
    "notas": "",
    "ambiente": "Tranquilo"
@@ -365,20 +353,20 @@
   {
    "id": "P59",
    "fecha": "2027-01-02",
-   "hora": "14:00",
-   "actividad": "Kilkenny: comida y visita (castillo y Medieval Mile)",
-   "lugar": "Kilkenny Castle",
-   "tipo": "excursión",
-   "estado": "Pendiente",
+   "hora": "13:00",
+   "actividad": "Fish & chips en el puerto; después, acantilados solo si el tiempo está tranquilo",
+   "lugar": "Beshoff Bros Howth",
+   "tipo": "comida",
+   "estado": "Por decidir",
    "precio": "",
-   "notas": "Tiempo libre para comer",
+   "notas": "Acantilados sin acercarse al borde. Vuelta en DART a las 15:30, antes de anochecer (16:15)",
    "ambiente": ""
   },
   {
    "id": "P60",
    "fecha": "2027-01-02",
    "hora": "19:00",
-   "actividad": "Regreso a Dublín y cena tranquila cerca del hotel",
+   "actividad": "Cena tranquila cerca del hotel",
    "lugar": "",
    "tipo": "comida",
    "estado": "Libre",
@@ -578,12 +566,12 @@
    "hecho": "No"
   },
   {
-   "tarea": "Reservar excursión 2/01: Wicklow + Glendalough + Kilkenny",
+   "tarea": "Decidir excursión 2/01 (30 o 31/12): Howth por libre o reservar Wicklow + Glendalough",
    "responsable": "Rafa",
    "hecho": "No"
   },
   {
-   "tarea": "Entradas EPIC (30/12)",
+   "tarea": "Entradas EPIC (opcional: solo si llueve el 31/12)",
    "responsable": "Rafa",
    "hecho": "No"
   },
