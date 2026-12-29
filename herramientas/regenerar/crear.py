@@ -60,6 +60,9 @@ if not (GITHUB and not PREVIO): R("if(!localStorage.getItem(LS.clave)){pintarAlt
 if not GITHUB: R("  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});\n","")
 R("(datos.actualizado?' · programa del '+esc(datos.actualizado):'')","' · datos del '+esc(datos.actualizado)+'. Fotos, gastos y entradas se guardan solo en este dispositivo.'")
 # Almacén seguro (hay visores que no dejan usar localStorage)
+# Ruta luces en el mapa
+R("ponerMarcas(true);\n  verNombres();","ponerMarcas(true);\n  verNombres();\n  montarRutaLuces();")
+js+='\n'+open(os.path.join(AQUI,'ruta_luces.js'),encoding='utf-8').read()
 js=js.replace('localStorage.','almacen.')
 js="const almacen=(function(){try{localStorage.setItem('vd_p','1');localStorage.removeItem('vd_p');return localStorage}catch(_){const m={};return{getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();\n"+js.replace("'use strict';\n","",1)
 for mal in ('API','script.google','vd_clave\'),','subiendo','drive.google.com/thumbnail'): 
