@@ -1,6 +1,6 @@
 {
  "ok": true,
- "actualizado": "28/12/2026",
+ "actualizado": "30/12/2026",
  "programa": [
   {
    "id": "P30",
@@ -123,18 +123,6 @@
    "ambiente": ""
   },
   {
-   "id": "P39",
-   "fecha": "2026-12-30",
-   "hora": "15:00",
-   "actividad": "Guinness Storehouse (reservar franja)",
-   "lugar": "Guinness Storehouse",
-   "tipo": "visita",
-   "estado": "Pendiente",
-   "precio": "desde 26 € (precio según día y hora)",
-   "notas": "Luas Roja de Abbey Street a James's, unos 15 min. Última entrada a las 17:00; el edificio sigue abierto hasta las 19:00. Subid al Gravity Bar al atardecer",
-   "ambiente": "Mucha gente"
-  },
-  {
    "id": "P40",
    "fecha": "2026-12-30",
    "hora": "18:00",
@@ -161,50 +149,38 @@
   {
    "id": "P42",
    "fecha": "2026-12-31",
-   "hora": "10:00",
-   "actividad": "Paseo por Trinity College",
-   "lugar": "Trinity College Dublin",
-   "tipo": "paseo",
-   "estado": "Libre",
-   "precio": "",
-   "notas": "Book of Kells: Trinity cierra del 24/12 al 3/01; solo si aparece entrada oficial",
-   "ambiente": ""
-  },
-  {
-   "id": "P35",
-   "fecha": "2026-12-31",
-   "hora": "10:00",
-   "actividad": "Si llueve: EPIC, Museo de la Emigración (en vez de Trinity)",
-   "lugar": "EPIC The Irish Emigration Museum",
+   "hora": "09:30",
+   "actividad": "Catedral de San Patricio (entrar)",
+   "lugar": "St Patrick's Cathedral Dublin",
    "tipo": "visita",
-   "estado": "Opcional",
-   "precio": "~22 €",
-   "notas": "Solo como plan de lluvia. Confirmar horario del 31/12. Audioguía en español",
-   "ambiente": ""
-  },
-  {
-   "id": "P43",
-   "fecha": "2026-12-31",
-   "hora": "11:30",
-   "actividad": "Grafton Street",
-   "lugar": "Grafton Street Dublin",
-   "tipo": "paseo",
    "estado": "Libre",
-   "precio": "",
-   "notas": "",
-   "ambiente": "Mucha gente"
+   "precio": "11,50 €/adulto",
+   "notas": "Unos 30 min desde el hotel (Luas y a pie). Horario habitual 9:30–17:00, sin confirmación específica para el 31",
+   "ambiente": ""
   },
   {
    "id": "P44",
    "fecha": "2026-12-31",
-   "hora": "12:30",
+   "hora": "11:00",
    "actividad": "St Stephen's Green",
    "lugar": "St Stephen's Green Dublin",
    "tipo": "paseo",
    "estado": "Libre",
    "precio": "gratis",
-   "notas": "",
+   "notas": "15 min a pie desde San Patricio. Cierra a las 16:00. Si vais cansados, saltadlo",
    "ambiente": "Tranquilo"
+  },
+  {
+   "id": "P73",
+   "fecha": "2026-12-31",
+   "hora": "12:00",
+   "actividad": "Feria de Navidad TwinkleTown (Smithfield), último día",
+   "lugar": "Smithfield Square Dublin",
+   "tipo": "ocio",
+   "estado": "Libre",
+   "precio": "entrada gratis; atracciones aparte",
+   "notas": "11–21 h. Unos 25 min en Luas desde St Stephen's Green; vuelta al hotel en Luas Roja",
+   "ambiente": "Mucha gente"
   },
   {
    "id": "P45",
@@ -215,7 +191,19 @@
    "tipo": "comida",
    "estado": "Libre",
    "precio": "",
-   "notas": "",
+   "notas": "En Smithfield o cerca del hotel",
+   "ambiente": ""
+  },
+  {
+   "id": "P35",
+   "fecha": "2026-12-31",
+   "hora": "11:00",
+   "actividad": "Si llueve: EPIC, Museo de la Emigración (en vez del parque)",
+   "lugar": "EPIC The Irish Emigration Museum",
+   "tipo": "visita",
+   "estado": "Opcional",
+   "precio": "~22 €",
+   "notas": "Solo como plan de lluvia. Confirmar horario del 31/12. Audioguía en español",
    "ambiente": ""
   },
   {
@@ -234,31 +222,31 @@
    "id": "P47",
    "fecha": "2026-12-31",
    "hora": "18:30",
-   "actividad": "Cena temprana",
-   "lugar": "",
+   "actividad": "Cena en el hotel",
+   "lugar": "The Samuel Hotel Dublin",
    "tipo": "comida",
-   "estado": "Por decidir",
+   "estado": "Por confirmar",
    "precio": "",
-   "notas": "Reservar con tiempo",
-   "ambiente": ""
+   "notas": "Pedir mesa en recepción",
+   "ambiente": "Tranquilo"
   },
   {
-   "id": "P48",
+   "id": "P74",
    "fecha": "2026-12-31",
-   "hora": "16:00",
-   "actividad": "Countdown Concert Matinee en el Castillo de Dublín (16:00–18:30)",
-   "lugar": "Dublin Castle",
-   "tipo": "ocio",
-   "estado": "Por decidir",
-   "precio": "9,90 €/pers + 12,5 % gastos",
-   "notas": "Última entrada 18:00. Al aire libre y de pie; luces intermitentes y láseres. Sin paraguas ni bolsos mayores que A4; no se puede volver a entrar. Entrada por Palace Street Gate. Alternativa: concierto 20:00–00:30 (+18)",
-   "ambiente": "Ruidoso"
+   "hora": "21:00",
+   "actividad": "Nochevieja tranquila: paseo hasta el puente Samuel Beckett, pinta cerca y uvas en el hotel",
+   "lugar": "Samuel Beckett Bridge",
+   "tipo": "paseo",
+   "estado": "Libre",
+   "precio": "",
+   "notas": "Paseo de unos 30 min. Uvas a las 00:00 de Dublín (01:00 en España)",
+   "ambiente": "Tranquilo"
   },
   {
    "id": "P49",
    "fecha": "2027-01-01",
-   "hora": "10:30",
-   "actividad": "Desayuno tranquilo",
+   "hora": "09:00",
+   "actividad": "Desayuno",
    "lugar": "The Samuel Hotel Dublin",
    "tipo": "libre",
    "estado": "Libre",
@@ -267,16 +255,16 @@
    "ambiente": "Tranquilo"
   },
   {
-   "id": "P50",
+   "id": "P39",
    "fecha": "2027-01-01",
-   "hora": "11:00",
-   "actividad": "National Gallery of Ireland",
-   "lugar": "National Gallery of Ireland",
+   "hora": "10:00",
+   "actividad": "Guinness Storehouse",
+   "lugar": "Guinness Storehouse",
    "tipo": "visita",
-   "estado": "Por confirmar",
-   "precio": "gratis",
-   "notas": "Confirmar horario del 1 de enero",
-   "ambiente": "Tranquilo"
+   "estado": "Pendiente",
+   "precio": "desde 21,10 €",
+   "notas": "Comprar franja online. Luas Roja hasta James's",
+   "ambiente": "Mucha gente"
   },
   {
    "id": "P51",
@@ -299,8 +287,20 @@
    "tipo": "ocio",
    "estado": "Opcional",
    "precio": "gratis",
-   "notas": "Sin reserva. Al aire libre; en el Castillo, de pie",
+   "notas": "Sin reserva. Al aire libre; en el Castillo, de pie. Mirar antes si hay luces intermitentes",
    "ambiente": "Ruidoso"
+  },
+  {
+   "id": "P75",
+   "fecha": "2027-01-01",
+   "hora": "14:00",
+   "actividad": "Si el concierto agobia: paseo por Merrion Square y casas georgianas",
+   "lugar": "Merrion Square Park",
+   "tipo": "paseo",
+   "estado": "Opcional",
+   "precio": "gratis",
+   "notas": "",
+   "ambiente": "Tranquilo"
   },
   {
    "id": "P53",
@@ -311,7 +311,7 @@
    "tipo": "visita",
    "estado": "Opcional",
    "precio": "",
-   "notas": "Abre el 1/01 (solo cierra del 24 al 27/12). Entradas solo en la web oficial y se agotan: reservar con antelación",
+   "notas": "Abre el 1/01. Entradas solo en la web oficial y se agotan",
    "ambiente": "Tranquilo"
   },
   {
@@ -342,12 +342,12 @@
    "id": "P56",
    "fecha": "2027-01-02",
    "hora": "10:00",
-   "actividad": "Howth por libre (primera opción): del hotel a Connolly, unos 15 min a pie",
+   "actividad": "Howth por libre: del hotel a Connolly, unos 15 min a pie",
    "lugar": "Connolly Station Dublin",
    "tipo": "excursión",
-   "estado": "Por decidir",
+   "estado": "Libre",
    "precio": "~4–5 €/pers en DART",
-   "notas": "Alternativa: Wicklow + Glendalough en español (Civitatis), 9:30, 59 €/pers, salida Hugh Lane Gallery, cancelación gratis hasta el 31/12 a las 9:30. Sin reservar; puede quedarse sin plazas. Decidir el 30 o 31/12 según el tiempo",
+   "notas": "Se puede pagar con la Leap",
    "ambiente": ""
   },
   {
@@ -357,9 +357,9 @@
    "actividad": "DART de Connolly a Howth (unos 30 min)",
    "lugar": "Connolly Station Dublin",
    "tipo": "transporte",
-   "estado": "Por decidir",
+   "estado": "Libre",
    "precio": "",
-   "notas": "Sábado: horario de fin de semana",
+   "notas": "Tren con destino Howth (otros van a Malahide). Bajar en la última parada. Horario normal de fin de semana",
    "ambiente": ""
   },
   {
@@ -369,7 +369,7 @@
    "actividad": "Howth: puerto, muelle y faro",
    "lugar": "Howth Harbour",
    "tipo": "excursión",
-   "estado": "Por decidir",
+   "estado": "Libre",
    "precio": "",
    "notas": "",
    "ambiente": "Tranquilo"
@@ -381,7 +381,7 @@
    "actividad": "Fish & chips en el puerto; después, acantilados solo si el tiempo está tranquilo",
    "lugar": "Beshoff Bros Howth",
    "tipo": "comida",
-   "estado": "Por decidir",
+   "estado": "Libre",
    "precio": "",
    "notas": "Acantilados sin acercarse al borde. Vuelta en DART a las 15:30, antes de anochecer (16:15)",
    "ambiente": ""
@@ -414,12 +414,12 @@
    "id": "P62",
    "fecha": "2027-01-03",
    "hora": "10:00",
-   "actividad": "Último paseo por los Docklands",
-   "lugar": "Jeanie Johnston Dublin",
+   "actividad": "Último paseo: Custom House y Famine Memorial",
+   "lugar": "Famine Memorial Dublin",
    "tipo": "paseo",
    "estado": "Libre",
-   "precio": "",
-   "notas": "",
+   "precio": "gratis",
+   "notas": "Junto al Liffey, cerca del hotel",
    "ambiente": "Tranquilo"
   },
   {
@@ -585,14 +585,14 @@
    "hecho": "No"
   },
   {
-   "tarea": "Entradas Guinness Storehouse (30/12, franja de las 15:00)",
+   "tarea": "Entradas Guinness Storehouse (1/01, 10:00)",
    "responsable": "Rafa",
    "hecho": "No"
   },
   {
-   "tarea": "Decidir excursión 2/01 (30 o 31/12): Howth por libre o reservar Wicklow + Glendalough",
+   "tarea": "Excursión 2/01: Howth por libre",
    "responsable": "Rafa",
-   "hecho": "No"
+   "hecho": "Sí"
   },
   {
    "tarea": "Entradas EPIC (opcional: solo si llueve el 31/12)",
@@ -600,12 +600,12 @@
    "hecho": "No"
   },
   {
-   "tarea": "Confirmar si abre el Book of Kells",
+   "tarea": "Book of Kells: descartado (Trinity visto el 30)",
    "responsable": "Rafa",
-   "hecho": "No"
+   "hecho": "Sí"
   },
   {
-   "tarea": "Nochevieja: decidir y comprar la Matinee (16:00–18:30) y reservar cena",
+   "tarea": "Nochevieja: pedir mesa para cenar en el hotel",
    "responsable": "Todos",
    "hecho": "No"
   },
@@ -620,9 +620,9 @@
    "hecho": "No"
   },
   {
-   "tarea": "Confirmar horario de la National Gallery el 1/01",
+   "tarea": "National Gallery: visitada el 30",
    "responsable": "Rafa",
-   "hecho": "No"
+   "hecho": "Sí"
   },
   {
    "tarea": "Calzado cómodo e impermeable para la excursión",
@@ -1518,6 +1518,20 @@
    "horario": "Mié 30/12 a las 10:00",
    "descripcion": "Salida del free tour por Dublín (Civitatis, 3 personas).",
    "web": "civitatis.com"
+  },
+  {
+   "id": "L82",
+   "nombre": "Merrion Square",
+   "categoria": "Visita",
+   "tipo": "Parque",
+   "zona": "Centro",
+   "direccion": "Merrion Square Park, Dublin 2",
+   "lat": "53.339672",
+   "lon": "-6.249213",
+   "precio": "Gratis",
+   "horario": "10:00–16:30",
+   "descripcion": "Parque georgiano con la estatua de Oscar Wilde.",
+   "web": ""
   }
  ],
  "comer": [
