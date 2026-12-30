@@ -239,7 +239,7 @@
    "tipo": "paseo",
    "estado": "Libre",
    "precio": "",
-   "notas": "Paseo de unos 30 min. Uvas a las 00:00 de Dublín (01:00 en España)",
+   "notas": "Pinta en The Bottle Boy (5 min del hotel) o The Ferryman (cruzando el puente, 10 min). Confirmar hora de cierre. Uvas a las 00:00 de Dublín (01:00 en España)",
    "ambiente": "Tranquilo"
   },
   {
@@ -1531,6 +1531,34 @@
    "precio": "Gratis",
    "horario": "10:00–16:30",
    "descripcion": "Parque georgiano con la estatua de Oscar Wilde.",
+   "web": ""
+  },
+  {
+   "id": "L83",
+   "nombre": "The Bottle Boy",
+   "categoria": "Pub",
+   "tipo": "Pub junto al hotel",
+   "zona": "Docklands",
+   "direccion": "82 North Wall Quay, Dublin 1",
+   "lat": "53.347162",
+   "lon": "-6.232428",
+   "precio": "",
+   "horario": "Ju 12:00–23:30 (Google; cierre del 31 sin confirmar)",
+   "descripcion": "Pub irlandés a unos 5 min del hotel. Música en directo en Nochevieja.",
+   "web": ""
+  },
+  {
+   "id": "L84",
+   "nombre": "The Ferryman",
+   "categoria": "Pub",
+   "tipo": "Pub junto al hotel",
+   "zona": "Docklands",
+   "direccion": "35 Sir John Rogerson's Quay, Dublin 2",
+   "lat": "53.346052",
+   "lon": "-6.240669",
+   "precio": "",
+   "horario": "Ju 12:00–23:30 (Google; cierre del 31 sin confirmar)",
+   "descripcion": "Pub al otro lado del puente Samuel Beckett, a unos 10 min del hotel.",
    "web": ""
   }
  ],
