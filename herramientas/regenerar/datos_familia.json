@@ -1,6 +1,6 @@
 {
  "ok": true,
- "actualizado": "30/12/2026",
+ "actualizado": "01/01/2027",
  "programa": [
   {
    "id": "P30",
@@ -341,49 +341,49 @@
   {
    "id": "P56",
    "fecha": "2027-01-02",
-   "hora": "10:00",
-   "actividad": "Howth por libre: del hotel a Connolly, unos 15 min a pie",
+   "hora": "10:15",
+   "actividad": "Howth por libre: salir del hotel y andar a Connolly (unos 15 min)",
    "lugar": "Connolly Station Dublin",
    "tipo": "excursión",
    "estado": "Libre",
-   "precio": "~4–5 €/pers en DART",
-   "notas": "Se puede pagar con la Leap",
+   "precio": "~2 €/trayecto con Leap",
+   "notas": "Seguir las vías del tranvía hacia el centro (Spencer Dock, Mayor Square, George's Dock) hasta Amiens Street y girar a la derecha. Con Leap: pasarla al entrar y al salir",
    "ambiente": ""
   },
   {
    "id": "P57",
    "fecha": "2027-01-02",
-   "hora": "10:30",
-   "actividad": "DART de Connolly a Howth (unos 30 min)",
+   "hora": "10:45",
+   "actividad": "DART de Connolly a Howth (llega 11:11)",
    "lugar": "Connolly Station Dublin",
    "tipo": "transporte",
    "estado": "Libre",
    "precio": "",
-   "notas": "Tren con destino Howth (otros van a Malahide). Bajar en la última parada. Horario normal de fin de semana",
+   "notas": "Tren a Howth, NO a Malahide. Bajar en la última parada. Anterior: 10:15. Si os equivocáis, cambiar en Howth Junction",
    "ambiente": ""
   },
   {
    "id": "P58",
    "fecha": "2027-01-02",
    "hora": "11:15",
-   "actividad": "Howth: puerto, muelle y faro",
+   "actividad": "Howth: mercado, muelle oeste, muelle este y faro",
    "lugar": "Howth Harbour",
    "tipo": "excursión",
    "estado": "Libre",
    "precio": "",
-   "notas": "",
+   "notas": "Mercado enfrente de la estación (9–18 h). Muelle oeste a la izquierda mirando al mar; después, muelle este hacia la derecha por Harbour Road. Lejos del borde",
    "ambiente": "Tranquilo"
   },
   {
    "id": "P59",
    "fecha": "2027-01-02",
    "hora": "13:00",
-   "actividad": "Fish & chips en el puerto; después, acantilados solo si el tiempo está tranquilo",
+   "actividad": "Fish & chips en el puerto; después, mirador opcional. Vuelta en DART a las 15:19",
    "lugar": "Beshoff Bros Howth",
    "tipo": "comida",
    "estado": "Libre",
    "precio": "",
-   "notas": "Acantilados sin acercarse al borde. Vuelta en DART a las 15:30, antes de anochecer (16:15)",
+   "notas": "Beshoff Bros, 12 Harbour Road (alternativa: The Bloody Stream). Mirador: Balscadden Road hasta el aparcamiento Kilrock, no pasar de ahí y saltarlo con viento. Vuelta: 15:19 (llega a Connolly hacia las 15:44); siguientes 15:46 y 16:19",
    "ambiente": ""
   },
   {
